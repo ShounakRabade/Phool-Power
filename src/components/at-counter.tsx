@@ -13,6 +13,7 @@ const first = (n: string) => n.split(" ")[0];
 export function AtCounter({ till }: { till: Counter }) {
   const [open, setOpen] = useState(false);
   const here = till.here.flatMap((h) => { const p = till.people.find((x) => x.id === h.id); return p ? [{ ...p, since: h.since }] : []; });
+  const works = till.people.some((p) => p.id === till.me); // the admin does not stand at the counter
   const turn = till.people.find((p) => p.id === till.keeper);
   const [chosen, setChosen] = useState<string[]>([]);
   const { save, busy, error } = useSave("set_counter");
@@ -31,7 +32,7 @@ export function AtCounter({ till }: { till: Counter }) {
         {here.length ? (
           <>{other && <button type="button" disabled={busy} onClick={() => void put([other.id], `${first(other.name)} has the counter`)} className={button("quiet")}>Hand to {first(other.name)}</button>}<button type="button" onClick={start} className={button("quiet")}>Change</button></>
         ) : (
-          <><button type="button" disabled={busy} onClick={() => void put([till.me], "You have the counter")} className={button("dark")}>I am here</button><button type="button" onClick={start} className={button("quiet")}>Someone else</button></>
+          <>{works && <button type="button" disabled={busy} onClick={() => void put([till.me], "You have the counter")} className={button("dark")}>I am here</button>}<button type="button" onClick={start} className={button(works ? "quiet" : "dark")}>{works ? "Someone else" : "Choose who"}</button></>
         )}
       </div>
       <Sheet open={open} onOpenChange={setOpen} title="Who is at the counter?" description="Hours are kept from these taps.">

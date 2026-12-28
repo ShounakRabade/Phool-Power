@@ -17,7 +17,7 @@ export default async function Days({ searchParams }: { searchParams: Promise<{ m
   ]);
   // someone who has left still shows on the days they worked
   const order = { partner: 0, worker: 1, admin: 2 }, used = new Set(shifts.map((s) => s.member_id));
-  const crew = people.filter((p) => p.is_active || used.has(p.id)).sort((a, b) => order[a.role] - order[b.role]).map((p) => ({ id: p.id, name: p.full_name, role: p.role }));
+  const crew = people.filter((p) => (p.is_active && p.role !== "admin") || used.has(p.id)).sort((a, b) => order[a.role] - order[b.role]).map((p) => ({ id: p.id, name: p.full_name, role: p.role }));
   return (
     <>
       <PageHeader title="Shop days" note="Tap a day to set whose turn it is, close the shop, or fix the hours." />

@@ -27,7 +27,7 @@ export function TripForm({ items, people, me, suppliers: known, accounts, partne
   const by = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
   const line = (id: string, on: string): Line => { const i = by.get(id)!, unit = i.last?.unit_name ?? i.units[0]?.unit_name ?? i.unit; return { item_id: id, quantity: i.last ? String(i.last.quantity) : "", unit_name: unit, unit_price: i.last ? String(i.last.unit_price) : "", expiry_date: i.shelf_life ? addDays(on, i.shelf_life) : "" }; };
   const [date, setDate] = useState(today), [lines, setLines] = useState<Line[]>(() => (start && by.has(start) ? [line(start, today)] : []));
-  const [who, setWho] = useState(me), [place, setPlace] = useState(places[0] ?? ""), [km, setKm] = useState("");
+  const [who, setWho] = useState(people.some((p) => p.id === me) ? me : ""), [place, setPlace] = useState(places[0] ?? ""), [km, setKm] = useState("");
   const [travel, setTravel] = useState(""), [payer, setPayer] = useState(""), [fuelPayer, setFuelPayer] = useState("");
   const [later, setLater] = useState(false), [paidNow, setPaidNow] = useState(""), [supplier, setSupplier] = useState(""), [suppliers, setSuppliers] = useState(known), [notes, setNotes] = useState("");
   const { save, busy, error, setError } = useSave("record_trip");
@@ -42,6 +42,7 @@ export function TripForm({ items, people, me, suppliers: known, accounts, partne
   async function submit() {
     const blank = lines.find((l) => !(Number(l.quantity) > 0) || l.unit_price === "");
     if (blank) return stop(`Fill in how many ${by.get(blank.item_id)!.name.toLowerCase()} and the price`);
+    if (!who) return stop("Choose who went");
     if (!lines.length && !Number(travel)) return stop("Tap what you bought, or add the fuel");
     if (!place.trim()) return stop("Which market was it?");
     const now = later ? Number(paidNow) : goods;

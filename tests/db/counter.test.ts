@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { admin, atharva, booksAgree, boss, bouquet, buy, capital, cash, day, fails, item, one, pnl, q, rpc, signIn, stock, trinetra, worker } from "./harness";
 
-type Counter = { boss: boolean; items: { id: string; usable: number; cost: number | null; floor: number | null; value: number | null }[]; designs: { name: string; recipe: unknown[] }[]; here: { id: string }[]; waiting: number; owed: number; accounts: { name: string; at_counter: boolean }[]; closed: string | null };
+type Counter = { people: { role: string }[]; boss: boolean; items: { id: string; usable: number; cost: number | null; floor: number | null; value: number | null }[]; designs: { name: string; recipe: unknown[] }[]; here: { id: string }[]; waiting: number; owed: number; accounts: { name: string; at_counter: boolean }[]; closed: string | null };
 type Card = { id: string; total: number; owed: number; owed_by: string | null; needs_flowers: boolean; by: string; lines: { name: string; kind: string; asked: number | null; price: number; stems: { name: string; quantity: number }[] }[] };
 const counter = async () => (await one<{ r: Counter }>("select counter() r")).r;
 const open = async () => (await one<{ r: { owed: Card[]; waiting: Card[] } }>("select open_sales() r")).r;
@@ -86,6 +86,15 @@ describe("four kinds of access", () => {
     await signIn(user);
     await fails(() => q("select counter()"), /Sign in/);
   });
+
+  it("never names the admin", async () => {
+    await signIn(atharva);
+    expect((await counter()).people.map((p) => p.role)).not.toContain("admin");
+    const row = (await one<{ r: { role: string; full_name: string; email: string | null }[] }>("select member_list() r")).r.find((m) => m.role === "admin");
+    expect(row).toMatchObject({ full_name: "Admin", email: null });
+    await fails(() => admin("update members set full_name = 'Someone' where role = 'admin'"), /members_admin_unnamed/);
+  });
+
   it("lets only the admin touch another manager's access", async () => {
     await fails(() => rpc("save_member", { id: trinetra.partner, full_name: "T", email: "x@test.local" }), /Only the admin/);
     await fails(() => rpc("save_member", { id: atharva.partner, full_name: "A", email: "x@test.local" }), /lock yourself out/);

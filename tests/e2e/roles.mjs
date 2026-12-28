@@ -42,6 +42,9 @@ console.log("ok the same holds straight at the API, costs included");
 const a = await enter("admin");
 for (const path of ["/", "/money", "/partners", "/settings", "/settings/history", "/days", "/closing"]) { await a.goto(base + path); await a.waitForLoadState("networkidle"); assert.equal(new URL(a.url()).pathname, path); assert(!/Something went wrong/.test(await text(a))); }
 await a.goto(`${base}/settings`); assert.match(await text(a), /worker@example\.com/);
+for (const path of ["/", "/more", "/settings", "/days", "/trips/new"]) { await a.goto(base + path); await a.waitForLoadState("networkidle"); assert(!/admin@example/.test(await text(a)), `${path} shows the admin's email`); }
+await a.getByText("Who went?").waitFor(); assert.equal(await a.getByRole("button", { name: "Admin", exact: true }).count(), 0, "the admin is offered for a market trip");
+await a.goto(`${base}/`); assert.equal(await a.getByRole("button", { name: "I am here" }).count(), 0, "the admin is offered the counter");
 console.log("ok the admin opens everything");
 
 // switching a worker off ends their access at once, even with a session still open

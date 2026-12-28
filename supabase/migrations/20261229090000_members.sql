@@ -17,7 +17,7 @@ create table public.members (
 );
 comment on table public.members is 'Everyone who can sign in. A partner keeps the same id here as in partners, so existing history still points at the right person.';
 insert into public.members (id, full_name, role, partner_id) select id, full_name, 'partner', id from public.partners;
-insert into public.members (full_name, role) values ('Shounak', 'admin');
+insert into public.members (full_name, role) values ('Admin', 'admin');
 
 create table private.member_access (
   member_id uuid primary key references public.members(id),

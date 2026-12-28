@@ -16,7 +16,7 @@ export default async function Settings() {
     must<{ id: number; reason: string | null }[]>(db.from("audit_logs").select("id, reason").eq("table_name", "business_settings").eq("action", "update").not("new_data->commencement_date", "is", null).limit(5)),
     must<Access[]>(db.rpc("member_list")),
   ]);
-  const boss = partner.role === "admin", mayEdit = (p: Access) => boss || p.role === "worker" || p.id === partner.id;
+  const boss = partner.role === "admin", mayEdit = (p: Access) => p.role !== "admin" && (boss || p.role === "worker" || p.id === partner.id);
   const wrong = checks.filter((c) => !c.ok);
   return (
     <>
@@ -30,8 +30,8 @@ export default async function Settings() {
             <p className="panel px-4 py-3"><strong>{longDate(info.commencement_date)}</strong>. Nothing can be dated before this day.{reasons.length > 0 && ` Changed ${reasons.length === 1 ? "once" : `${reasons.length} times`}, see History.`}</p>
           </Section>
           <Section title="Who can sign in" action={<FormButton tone="link" label="Add a worker" title="Add a worker" description="They can sell, check freshness and see how much is in the buckets. They never see costs, profit or partner money." op="save_member" submit="Add worker" success="Worker added" fields={[{ name: "full_name", label: "Name" }, { name: "email", label: "Email they will sign in with", type: "email", hint: "Then create their login with this email. The setup guide shows how." }]} />}>
-            <Rows rows={people.map((p) => ({ key: p.id, faded: !p.is_active, title: <span className="flex flex-wrap items-center gap-2">{p.full_name}{p.id === partner.id && <Tag tone="good">You</Tag>}{!p.is_active && <Tag>Switched off</Tag>}{p.is_active && !p.has_login && <Tag tone="warn">{p.email ? "No login yet" : "No email yet"}</Tag>}</span>,
-              meta: <><span className="capitalize">{p.role}</span>{p.email ? `, ${p.email}` : ""}. {p.role === "worker" ? `${can.worker}.` : p.last_seen ? `Last signed in ${dateTime(p.last_seen)}.` : `${can[p.role]}.`}</>,
+            <Rows rows={people.map((p) => ({ key: p.id, faded: !p.is_active, title: <span className="flex flex-wrap items-center gap-2">{p.full_name}{p.id === partner.id && <Tag tone="good">You</Tag>}{!p.is_active && <Tag>Switched off</Tag>}{p.is_active && !p.has_login && <Tag tone="warn">{p.email || p.role === "admin" ? "No login yet" : "No email yet"}</Tag>}</span>,
+              meta: <>{p.role !== "admin" && <><span className="capitalize">{p.role}</span>{p.email ? `, ${p.email}` : ""}. </>}{p.role === "worker" ? `${can.worker}.` : p.last_seen ? `Last signed in ${dateTime(p.last_seen)}.` : `${can[p.role]}.`}</>,
               action: mayEdit(p) ? <FormButton tone="quiet" className="px-3 text-sm" label="Edit" title={`Edit ${p.full_name}`} description={p.id === partner.id ? "To change your own email, ask someone else who can." : "Changing the email stops the old login at once."} op="save_member" submit="Save changes" success="Changes saved" extra={{ id: p.id, ...(p.role === "partner" || p.id === partner.id ? { is_active: true } : {}), ...(p.id === partner.id ? { email: p.email ?? "" } : {}) }} initial={{ full_name: p.full_name, email: p.email ?? "", is_active: p.is_active }}
                 fields={[{ name: "full_name", label: "Name" }, ...(p.id === partner.id ? [] : [{ name: "email", label: "Email", type: "email" as const, optional: true }]), ...(p.role === "partner" || p.id === partner.id ? [] : [{ name: "is_active", label: "Can sign in", type: "check" as const }])]} /> : undefined }))} />
           </Section>
@@ -41,7 +41,7 @@ export default async function Settings() {
           <Section title="Ownership">
             <Rows rows={owners.map((p) => ({ key: p.id, title: <span className="flex gap-2">{p.full_name}{p.id === partner.partner_id && <Tag tone="good">You</Tag>}</span>, meta: `${p.ownership_pct}% owner. ${p.phone ?? "No phone added"}`, action: <FormButton tone="quiet" className="px-3 text-sm" label="Edit" title="Edit partner" op="save:partners" id={p.id} submit="Save changes" success="Changes saved" initial={strings(p)} fields={[{ name: "full_name", label: "Name" }, { name: "phone", label: "Phone", type: "tel", optional: true }]} /> }))} />
           </Section>
-          <Section title="Your login"><p className="panel px-4 py-3">{partner.email}. <Link href="/reset-password" className={button("link")}>Change password</Link></p></Section>
+          <Section title="Your login"><p className="panel px-4 py-3">{boss ? "Admin" : partner.email}. <Link href="/reset-password" className={button("link")}>Change password</Link></p></Section>
         </div>
         <div>
           <Section title="More settings"><Rows rows={[

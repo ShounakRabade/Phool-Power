@@ -35,7 +35,7 @@ export function Sidebar({ name, role }: { name: string; role: string }) {
         ))}
       </nav>
       <div className="mt-6 flex items-center justify-between gap-2 border-t border-line pl-3 pt-3">
-        <span className="min-w-0"><span className="block truncate font-semibold">{name}</span><span className="block text-sm capitalize text-soft">{role}</span></span>
+        <span className="min-w-0"><span className="block truncate font-semibold">{name}</span>{role !== "admin" && <span className="block text-sm capitalize text-soft">{role}</span>}</span>
         <form action={signOut}><button aria-label="Sign out" title="Sign out" className="press flex size-11 items-center justify-center rounded-md text-soft hover:bg-mist"><LogOut className="size-[1.125rem]" strokeWidth={1.75} /></button></form>
       </div>
     </aside>

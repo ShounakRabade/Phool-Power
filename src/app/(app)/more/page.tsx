@@ -13,7 +13,7 @@ export default async function More() {
   return (
     <>
       <div className="mb-8 flex items-center justify-between gap-4">
-        <div><Wordmark className="text-3xl" /><p className="mt-2 text-soft">{who.full_name}, {who.role}</p></div>
+        <div><Wordmark className="text-3xl" /><p className="mt-2 text-soft">{who.role === "admin" ? "Admin" : `${who.full_name}, ${who.role}`}</p></div>
         <form action={signOut}><button className={button("quiet")}><LogOut className="size-4" aria-hidden="true" />Sign out</button></form>
       </div>
       <div className="grid gap-x-8 md:grid-cols-2">
@@ -27,7 +27,7 @@ export default async function More() {
           </Section>
         ))}
       </div>
-      <p className="mt-8 text-soft">Signed in as {who.email}. <Link href="/reset-password" className={button("link")}>Change password</Link></p>
+      <p className="mt-8 text-soft">Signed in as {who.role === "admin" ? "the admin" : who.email}. <Link href="/reset-password" className={button("link")}>Change password</Link></p>
     </>
   );
 }
