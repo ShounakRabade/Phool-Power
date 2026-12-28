@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Phool Power
 
-## Getting Started
+The working book for a two-partner flower shop: sales, stock by batch, purchases, bouquet recipes, expenses, payroll, partner money, daily closing and reports. It runs in the browser and installs on a phone like an app.
 
-First, run the development server:
+Live at https://phool-power.vercel.app (partners only, there is no registration).
+
+| Read this | For |
+| --- | --- |
+| [Partner guide](docs/PARTNER_GUIDE.md) | First day: signing in, putting it on your phone, setting up the shop |
+| [User manual](docs/MANUAL.md) | How to do each job |
+| [How the money works](docs/FINANCE.md) | What counts as profit, how stock is valued, every accounting entry |
+| [Setup and deployment](docs/SETUP.md) | Accounts, environment variables, database, access rules, releasing changes |
+| [Backup and recovery](docs/BACKUP.md) | Saving and restoring everything |
+| [Testing](docs/TESTING.md) | What was checked, with results, and how to run it again |
+| [Known limits](docs/LIMITS.md) | What it does not do |
+
+## Run it on your computer
+
+Needs Node 22 or later and Docker.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx supabase start          # prints a local URL and publishable key
+cp .env.example .env.local  # paste those two values in
+tests/e2e/reset.sh          # wipes the LOCAL database and adds two test logins
+npm run dev                 # http://127.0.0.1:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## How it is built
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Next.js and TypeScript, Tailwind, Supabase (Postgres, sign-in, file storage), hosted on Vercel in Mumbai.
+- Every amount comes from one double-entry ledger in Postgres. Screens never add up money themselves.
+- Money and stock can only be changed by database functions in `supabase/migrations`. The browser has no permission to write those tables, so a bug in a screen cannot corrupt the books.
+- `src/app` holds the screens, `src/lib/ops.ts` the list of things a partner can do, `tests` the checks.
