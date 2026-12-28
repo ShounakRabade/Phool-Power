@@ -14,7 +14,9 @@ Results on 28 December 2026.
 | A stranger with the public key: cannot read, write, sign up or upload | Local | Passed |
 | Chart colours told apart with colour blindness | Calculated | Passed |
 | Backup, wipe, restore, including logins and an uploaded file | Local, version 1 | Ledger identical afterwards |
-@@LIVE@@
+| Live database has the same functions, columns, constraints, indexes, access policies, triggers, views and permissions as the tested one | Live | Same, apart from Windows line endings inside 30 functions, which change nothing |
+| Live database as a signed-in partner: the till, open sales, Insights, six reports and the check that the books agree | Live, inside a transaction that was undone | Passed |
+| Live site: version 2 is served, the sign-in page opens, private pages send you to sign in | Live | Passed |
 
 **Not tested:** signing in through a browser on the live site, because the passwords belong to the people who use it; installing on a physical phone; Safari and Firefox (tests ran in Chromium); a formal accessibility audit.
 
