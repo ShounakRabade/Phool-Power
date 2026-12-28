@@ -59,7 +59,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
               <div><h2 className="text-lg text-blush">{kept >= 0 ? "Left after every cost" : "Short after every cost"}</h2><p className="display-num mt-2 text-[clamp(3rem,14vw,4.75rem)]">{money(Math.abs(kept))}</p></div>
               <p className="pb-1 text-blush">from <strong className="text-white">{money(p.revenue)}</strong> of sales<br />over {open} open {open === 1 ? "day" : "days"}, {money(Math.round(p.revenue / Math.max(1, open)))} a day</p>
             </div>
-            <h3 className="mb-3 font-semibold">{kept >= 0 ? "Where each ₹100 went" : `For each ₹100 earned, ₹${Math.round(((p.revenue - kept) / p.revenue) * 100)} went out`}</h3>
+            <h3 className="mb-3 font-semibold">{kept >= 0 ? "Where each ₹100 went" : `For each ₹100 earned, ₹${Math.round(((p.revenue - kept) / p.revenue) * 100).toLocaleString("en-IN")} went out`}</h3>
             <HundredStrip shares={shares} base={p.revenue} />
             <p className="mt-4 text-sm text-blush">{books.due.length > 0 ? `Not counted yet: ${books.due.map((b) => `${b.description.toLowerCase()} ${money(b.amount)}`).join(", ")}. ` : ""}Salaries count once payroll is confirmed. <Link href={`/reports/fin_pnl?from=${range.from}&to=${range.to}`} className="font-semibold text-white underline underline-offset-4">Full profit and loss</Link></p>
           </section>

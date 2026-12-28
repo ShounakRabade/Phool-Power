@@ -23,7 +23,7 @@ export function PageHeader({ title, children, back, note }: { title: ReactNode; 
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="min-w-0">
-        {back && <Link href={back.href} className="mb-2 inline-flex min-h-8 items-center text-sm font-semibold text-soft hover:text-ink">Back to {back.label}</Link>}
+        {back && <Link href={back.href} className="mb-2 hidden min-h-8 items-center text-sm font-semibold text-soft hover:text-ink lg:inline-flex">Back to {back.label}</Link>}
         <h1 className="text-[2rem] md:text-[2.5rem]">{title}</h1>
         {note && <div className="mt-2 max-w-prose text-soft">{note}</div>}
       </div>
@@ -59,7 +59,7 @@ export function PaymentTag({ status, cancelled }: { status: string; cancelled?: 
   return <Tag tone="warn">{status === "pending" ? "Payment pending" : "Unpaid"}</Tag>;
 }
 
-export type Row = { key: string; art?: ReactNode; href?: string; lead?: ReactNode; title: ReactNode; meta?: ReactNode; value?: ReactNode; sub?: ReactNode; action?: ReactNode; faded?: boolean };
+export type Row = { key: string; art?: ReactNode; icon?: ReactNode; href?: string; lead?: ReactNode; title: ReactNode; meta?: ReactNode; value?: ReactNode; sub?: ReactNode; action?: ReactNode; /** several buttons: they drop under the entry on a phone */ actions?: ReactNode; faded?: boolean };
 /** The one list pattern: what it is on the left, how much on the right. Works from 320px up. */
 export function Rows({ rows, empty }: { rows: Row[]; empty?: ReactNode }) {
   if (!rows.length) return <>{empty ?? null}</>;
@@ -69,6 +69,7 @@ export function Rows({ rows, empty }: { rows: Row[]; empty?: ReactNode }) {
         const body = (
           <>
             {r.art && <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md bg-wine text-blush">{r.art}</span>}
+            {r.icon && <span className="flex size-10 shrink-0 items-center justify-center self-start rounded-md bg-mist text-soft">{r.icon}</span>}
             {r.lead && <span className="shrink-0 max-sm:hidden">{r.lead}</span>}
             <span className="min-w-0 flex-1">
               {r.lead && <span className="mb-0.5 block sm:hidden">{r.lead}</span>}
@@ -84,16 +85,17 @@ export function Rows({ rows, empty }: { rows: Row[]; empty?: ReactNode }) {
           </>
         );
         return (
-          <li key={r.key} className={clsx("flex items-center gap-3", r.faded && "opacity-65")}>
+          <li key={r.key} className={clsx("flex items-center gap-3", Boolean(r.actions) && "max-sm:flex-wrap max-sm:gap-0", r.faded && "opacity-65")}>
             {r.href ? (
               <Link href={r.href} className="group -mx-2 flex min-h-15 min-w-0 flex-1 items-center gap-3 rounded-sm px-2 py-2.5 hover:bg-mist/70">
                 {body}
                 <ChevronRight className="size-4 shrink-0 text-field" aria-hidden="true" />
               </Link>
             ) : (
-              <div className="flex min-h-15 min-w-0 flex-1 items-center gap-3 py-2.5">{body}</div>
+              <div className={clsx("flex min-h-15 min-w-0 flex-1 items-center gap-3 py-2.5", Boolean(r.actions) && "max-sm:basis-full max-sm:pb-1.5")}>{body}</div>
             )}
             {r.action}
+            {r.actions && <span className="flex shrink-0 gap-1.5 max-sm:w-full max-sm:pb-3">{r.actions}</span>}
           </li>
         );
       })}
@@ -146,7 +148,7 @@ export function Tabs({ items, label }: { items: { href: string; label: string; a
       <ul className="flex w-max gap-1">
         {items.map((i) => (
           <li key={i.href}>
-            <Link href={i.href} aria-current={i.active ? "page" : undefined} className={clsx("inline-flex min-h-10 items-center rounded-md px-3.5 font-semibold", i.active ? "bg-ink text-white" : "text-soft hover:bg-mist hover:text-ink")}>{i.label}</Link>
+            <Link href={i.href} aria-current={i.active ? "page" : undefined} className={clsx("inline-flex min-h-10 items-center rounded-md px-3 font-semibold", i.active ? "bg-ink text-white" : "text-soft hover:bg-mist hover:text-ink")}>{i.label}</Link>
           </li>
         ))}
       </ul>

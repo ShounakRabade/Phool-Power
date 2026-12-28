@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { Bouquet } from "@/components/bouquet";
 import { FieldError, Label, NumberInput, Sheet, useSave } from "@/components/form";
 import { Head } from "@/components/flora";
+import { HelpButton } from "@/components/help";
 import { Keypad } from "@/components/keypad";
 import { useOutbox } from "@/components/outbox";
 import { Tick } from "@/components/tick";
@@ -147,29 +148,30 @@ export function Till({ data, photos, correcting, filling }: { data: Counter; pho
   const same = correcting && total === correcting.total && correcting.payments.length > 0;
 
   return (
-    <div data-till className="flex h-[calc(100dvh-var(--bar,0px))] flex-col lg:grid lg:h-dvh lg:grid-cols-[minmax(0,1fr)_26rem] lg:grid-rows-[auto_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_29rem]">
+    <div data-till className="fixed inset-x-0 bottom-0 top-[var(--bar)] flex flex-col lg:static lg:grid lg:h-[calc(100dvh-var(--bar))] lg:grid-cols-[minmax(0,1fr)_26rem] lg:grid-rows-[auto_minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)_29rem]">
       <h1 className="sr-only">{correcting ? `Correct ${correcting.sale_no}` : fixed ? `Flowers for ${fixed.sale_no}` : "Sell"}</h1>
       {/* ------------------------------------------------ customers being served */}
-      <header className="on-dark flex items-center gap-2 bg-wine px-2 pb-1 pt-[max(0.5rem,env(safe-area-inset-top))] text-white lg:col-start-2 lg:row-start-1 lg:px-4">
-        <Link href={back} aria-label="Back" className="press flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-wine-2"><ChevronLeft className="size-6" strokeWidth={1.75} /></Link>
+      <header className="relative z-30 flex items-center gap-1 bg-surface pb-1 pl-1 pr-1 pt-[max(0.25rem,var(--top))] lg:col-start-2 lg:border-l lg:border-line lg:row-start-1 lg:px-4">
+        <Link href={back} aria-label="Back" className="press flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-mist"><ChevronLeft className="size-6 text-rani" /></Link>
         {special ? <p className="min-w-0 flex-1 truncate font-semibold">{correcting ? `Correct ${correcting.sale_no}, ${longDate(correcting.sale_date)}` : `${filling!.length} to fill in`}</p> : (
           <div className="scroll-none flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-1" role="group" aria-label="Customers being served">
             {slips.map((s, n) => {
               const t = slipTotal(s, shelf), first = s.bunches.find((b) => !isEmpty(b)), on = n === at;
               return (
-                <span key={s.id} className={clsx("flex h-11 shrink-0 items-center rounded-md transition-colors", on ? "bg-white text-ink" : "bg-wine-2 text-white")}>
+                <span key={s.id} className={clsx("flex h-11 shrink-0 items-center rounded-md transition-colors", on ? "bg-wine text-white" : "bg-mist text-ink")}>
                   <button type="button" aria-pressed={on} onClick={() => { setAt(n); setProblem(""); }} className="press flex h-full items-center gap-1.5 px-3 font-semibold">
                     {first?.order[0] && items.get(first.order[0]) ? <Head {...appearance(items.get(first.order[0])!)} className="size-6" /> : s.quick ? <Zap className="size-4" aria-hidden="true" /> : null}
                     {t ? money(t) : slips.length > 1 ? `Customer ${n + 1}` : "This customer"}
                   </button>
-                  {on && slips.length > 1 && <button type="button" aria-label="Drop this customer" onClick={() => dropSlip(n)} className="press -ml-2 flex h-full w-9 items-center justify-center text-soft"><X className="size-4" /></button>}
+                  {on && slips.length > 1 && <button type="button" aria-label="Drop this customer" onClick={() => dropSlip(n)} className="press -ml-2 flex h-full w-9 items-center justify-center text-blush"><X className="size-4" /></button>}
                 </span>
               );
             })}
-            {!(empty && slips.length === 1) && <button type="button" onClick={() => nextCustomer()} className="press flex h-11 shrink-0 items-center gap-1.5 rounded-md px-3 font-semibold text-blush"><CirclePlus className="size-5" strokeWidth={1.75} aria-hidden="true" />Next customer</button>}
+            {!(empty && slips.length === 1) && <button type="button" aria-label="Next customer" onClick={() => nextCustomer()} className="press flex h-11 shrink-0 items-center gap-1.5 rounded-md px-3 font-semibold text-rani"><CirclePlus className="size-5" strokeWidth={1.75} aria-hidden="true" />Next<span className="max-[430px]:hidden">customer</span></button>}
           </div>
         )}
-        {!special && <div key={sold.count} className={clsx("shrink-0 px-2 text-right leading-tight", leaving.length > 0 && "land")}><span className="display-num block text-lg"><Tick value={sold.total} /></span><span className="block text-xs text-blush">{sold.count} today</span></div>}
+        {!special && <div key={sold.count} className={clsx("shrink-0 pl-2 pr-1 text-right leading-tight", leaving.length > 0 && "land")}><span className="display-num block text-lg"><Tick value={sold.total} /></span><span className="block text-xs text-soft">{sold.count} today</span></div>}
+        <HelpButton worker={!data.boss} />
       </header>
 
       {/* ------------------------------------------------ the bench */}
@@ -183,7 +185,7 @@ export function Till({ data, photos, correcting, filling }: { data: Counter; pho
           </div>
         ) : (
           <>
-            <div className="relative h-[clamp(11rem,31dvh,19rem)] lg:h-auto lg:min-h-0 lg:flex-1">
+            <div className="relative h-[clamp(9.5rem,27dvh,19rem)] lg:h-auto lg:min-h-0 lg:flex-1">
               {isEmpty(bunch) ? (
                 <div className="flex h-full flex-col items-center justify-center gap-3 px-6 text-center">
                   <p className="display text-2xl">{fixed ? `What went out for ${money(fixed.total)}?` : "Tap a design, or build one"}</p>
@@ -268,14 +270,14 @@ export function Till({ data, photos, correcting, filling }: { data: Counter; pho
   function payBar() {
     if (fixed)
       return (
-        <div className="border-t border-line bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-ink">
+        <div className="border-t border-line bg-surface p-3 pb-[max(0.75rem,var(--foot))] text-ink">
           <p className="mb-2 text-sm text-soft">{fixed.sale_no}, {money(fixed.total)}{fixed.sold_at && `, ${new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" }).format(new Date(fixed.sold_at))}`}, sold by {fixed.by.split(" ")[0]}. The price stays as it is.</p>
           <FieldError>{problem || error?.message}</FieldError>
           <div className="mt-2 grid grid-cols-[auto_1fr] gap-2"><button type="button" disabled={busy} onClick={() => void fill(true)} className={button("quiet", "min-h-14")}>No flowers</button><button type="button" disabled={busy || isEmpty(bunch)} onClick={() => void fill()} className={button("primary", "min-h-14")}>{busy ? "Saving" : "Save flowers"}</button></div>
         </div>
       );
     return (
-      <div className="border-t border-line bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-ink lg:p-4">
+      <div className="border-t border-line bg-surface p-3 pb-[max(0.75rem,var(--foot))] text-ink lg:p-4">
         <div className="mb-2 flex min-h-9 items-center justify-between gap-3">
           <p className="flex items-baseline gap-2"><span className="text-soft">Total</span>{total === null && !empty ? <button type="button" onClick={() => setOpen(slip.quick ? null : "price")} className={button("link", "text-lg")}>Set the price</button> : <Tick value={total ?? 0} className="display-num text-[1.75rem]" />}</p>
           <div className="flex">

@@ -1,8 +1,8 @@
 "use client";
 
 import { CloudOff, RefreshCw, TriangleAlert } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Sheet } from "@/components/form";
 import { button } from "@/components/ui";
@@ -22,8 +22,8 @@ export const useOutbox = () => { const c = useContext(Context); if (!c) throw ne
 
 const read = (key: string): Waiting[] => { try { const v = JSON.parse(localStorage.getItem(key) ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
 
-export function OutboxProvider({ who, children }: { who: string; children: ReactNode }) {
-  const router = useRouter();
+export function OutboxProvider({ who, top, children }: { who: string; top: ReactNode; children: ReactNode }) {
+  const router = useRouter(), selling = usePathname() === "/sales/new";
   const key = `pp-outbox-${who}`; // sales wait under the name of whoever made them
   const [waiting, setWaiting] = useState<Waiting[]>([]);
   const [offline, setOffline] = useState(false);
@@ -86,15 +86,17 @@ export function OutboxProvider({ who, children }: { who: string; children: React
   }
   return (
     <Context.Provider value={value}>
+      {top}
       {show && (
-        <div className="no-print sticky top-0 z-30 lg:ml-60">
-          <button type="button" onClick={() => setOpen(true)} className={`flex min-h-11 w-full items-center justify-center gap-2 px-4 py-2 font-semibold ${problems.length ? "bg-bad text-white" : "bg-warn-tint text-warn"}`}>
+        <div className={`no-print sticky z-[35] lg:top-0 lg:ml-60 ${selling ? `top-0 pt-[var(--top)] ${problems.length ? "bg-bad" : "bg-warn-tint"}` : "top-[calc(3.25rem+var(--top))]"}`}>
+          <button type="button" onClick={() => setOpen(true)} className={`flex h-11 w-full items-center justify-center gap-2 px-4 py-2 font-semibold ${problems.length ? "bg-bad text-white" : "bg-warn-tint text-warn"}`}>
             {problems.length ? <TriangleAlert className="size-4" aria-hidden="true" /> : <CloudOff className="size-4" aria-hidden="true" />}
             {problems.length ? `${problems.length} ${problems.length === 1 ? "sale was" : "sales were"} not saved. Tap to fix` : `No signal. ${waiting.length} ${waiting.length === 1 ? "sale is" : "sales are"} safe on this phone`}
           </button>
         </div>
       )}
-      {children}
+      {/* the till fills what the band leaves, so the payment buttons never slide off the bottom */}
+      <div className="contents" style={show ? ({ "--bar": "calc(2.75rem + env(safe-area-inset-top, 0px))", ...(selling ? { "--top": "0px" } : {}) } as CSSProperties) : undefined}>{children}</div>
       <Sheet open={open} onOpenChange={setOpen} title="Not sent yet" description="These sales are only on this phone. Keep the app until they are sent.">
         <ul className="divide-y divide-line border-y border-line">
           {waiting.map((w) => (

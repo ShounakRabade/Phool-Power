@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { StockShelf } from "@/components/buckets";
-import { FormButton } from "@/components/form";
+import Link from "next/link";
+import { AddStock } from "@/components/add-stock";
 import { button, PageHeader, Rows, Section } from "@/components/ui";
 import { counter, floor, must } from "@/lib/data";
 import { money } from "@/lib/format";
@@ -8,7 +8,8 @@ import { itemFields } from "@/lib/item-fields";
 
 export const metadata = { title: "Stock" };
 
-export default async function Stock() {
+export default async function Stock({ searchParams }: { searchParams: Promise<{ new?: string }> }) {
+  const fresh = (await searchParams).new !== undefined;
   const till = await counter(), boss = till.boss;
   if (!boss) return <><PageHeader title="Stock" /><StockShelf items={till.items} boss={false} today={till.today} /></>;
   const db = await floor();
@@ -21,8 +22,8 @@ export default async function Stock() {
   return (
     <>
       <PageHeader title="Stock" note={value > 0 ? `${money(value)} on the shelf, at what you paid` : undefined}>
-        <Link href="/trips/new" className={button()}>Buy flowers</Link>
-        <FormButton tone="quiet" label="New item" title="Add a flower or material" description="It starts empty. Record a market trip to fill it." op="save:inventory_items" fields={itemFields(categories, suppliers)} submit="Add item" success="Item added" goTo="/inventory/[id]" />
+        <AddStock key={String(fresh)} fields={itemFields(categories, suppliers)} start={fresh} />
+        <Link href="/purchases" className={button("quiet")}>Past purchases</Link>
       </PageHeader>
       <StockShelf items={till.items} boss today={till.today} />
       {archived.length > 0 && <Section title="No longer stocked"><Rows rows={archived.map((i) => ({ key: i.id, href: `/inventory/${i.id}`, title: i.name, faded: true }))} /></Section>}

@@ -19,7 +19,9 @@ page.on("pageerror", (e) => problems.push(`${page.url()} error: ${e.message}`));
 page.on("response", (r) => r.status() >= 500 && problems.push(`${r.url()} ${r.status()}`));
 
 let steps = 0;
+const only = process.env.ONLY && new RegExp(`${process.env.ONLY}|wrong password|partner signs in|signed out visitors`); // ONLY="day log|guide" re-runs those steps on the records already there
 const step = async (name, fn) => {
+  if (only && !only.test(name)) return;
   try { await fn(); console.log(`ok ${++steps} ${name}`); }
   catch (e) { await page.screenshot({ path: "/tmp/e2e-failure.png" }); console.error(`FAILED ${name}\n${page.url()}\n${e.message}`); await browser.close(); process.exit(1); }
 };
@@ -48,7 +50,7 @@ await step("setup: shop, partners and capital", async () => {
 const stockItems = [["Red rose", /rose/i, "stem", "5", "25"], ["Sunflower", /sunflower/i, "stem", "6", "70"], ["White lily", /lil/i, "stem", "6", "90"], ["Kraft paper", /wrap|paper/i, "sheet", "", "25"], ["Pink ribbon", /ribbon/i, "metre", "", "10"]];
 await step("the flowers and wraps the shop keeps", async () => {
   for (const [name, cat, unit, life, price] of stockItems) {
-    await go("/inventory"); await click("New item"); await fill("Name", name);
+    await go("/inventory"); await click("Add stock"); await dialog().getByRole("button", { name: /Something new/ }).click(); await fill("Name", name);
     const c = dialog().getByLabel("Category"); await c.selectOption({ label: (await c.locator("option").allTextContents()).find((n) => cat.test(n)) });
     await dialog().getByLabel("Counted in").selectOption(unit);
     if (life) await fill("Stays fresh for", life);
@@ -62,6 +64,8 @@ await step("a market trip fills the buckets and keeps the fuel", async () => {
     await page.locator("main button[aria-pressed]").filter({ hasText: name }).click();
     await page.getByLabel(`How many ${name}`).fill(n); await page.getByLabel(new RegExp(`Price for one .* of ${name}`)).fill(price);
   }
+  await page.getByText("₹2,420").first().waitFor(); await page.reload(); await page.waitForLoadState("networkidle"); await sees("Carried on from where you left off."); // a phone that closes the app keeps the trip
+  assert.equal(await page.getByLabel("How many Sunflower").inputValue(), "20");
   await page.getByLabel("Market", { exact: true }).fill("Flower market"); await page.getByLabel(/^Fuel and travel/).fill("180"); await page.getByLabel(/^Round trip/).fill("14");
   await choose(page.getByLabel("Who paid?", { exact: true }), /cash/i); await choose(page.getByLabel("Who paid for the fuel?"), /Atharva's own/);
   await sees("₹2,420 of flowers, ₹180 to fetch them");
@@ -175,10 +179,30 @@ await step("every CSV downloads with rows", async () => {
   for (const l of links) { const r = await page.request.get(`${base}${l}/csv?from=2026-12-04&to=2026-12-31`); assert.equal(r.status(), 200, l); assert.match(r.headers()["content-type"], /csv/, l); assert((await r.text()).trim().split("\n").length > 0); }
   console.log(`   ${links.length} reports`);
 });
+await step("help opens on every screen, and the guide finds things", async () => {
+  await go("/closing"); await page.getByRole("button", { name: phone ? "Help" : "Help with this screen", exact: true }).first().click(); await dialog().getByText("On this screen").waitFor(); await dialog().getByText("Something is wrong").waitFor();
+  await dialog().getByLabel("Search the guide").fill("refund wrong sale"); await dialog().locator("details").first().waitFor(); await dialog().getByLabel("Search the guide").fill("zzzz"); await dialog().getByText("Nothing matches that").waitFor();
+  await click("Close", dialog()); await dialog().waitFor({ state: "hidden" });
+  await go("/guide"); const tick = page.locator("main button[aria-pressed]").first(); await tick.click(); await page.reload(); await page.waitForLoadState("networkidle"); assert.equal(await tick.getAttribute("aria-pressed"), "true");
+  for (const d of await page.locator("main details").all()) assert((await d.locator("li").count()) > 0);
+});
+await step("the day log holds everything that happened, and filters it", async () => {
+  await go("/"); await page.getByRole("link", { name: /day log/i }).first().click(); await page.waitForURL(/log/); await page.waitForLoadState("networkidle");
+  for (const t of ["Six roses", "Electricity", "Sunflower thrown", "Cash counted and day closed", "Salary paid: Ravi Test"]) await page.getByText(new RegExp(t)).first().waitFor();
+  await page.locator("main").getByRole("link", { name: "Stock", exact: true }).click(); await page.waitForURL(/show=|kind=|only=|\?/); await page.getByText("Electricity").waitFor({ state: "detached" });
+  await go("/log"); await page.getByRole("link", { name: "Previous day" }).click(); await page.getByRole("link", { name: "Next day" }).waitFor();
+});
+await step("a drawer keeps what was typed when tapped outside, and closes when empty", async () => {
+  await go("/expenses?add"); await dialog().waitFor(); await fill("Amount", "55"); await page.mouse.click(8, 8); await page.waitForTimeout(400); assert.equal(await dialog().count(), 1);
+  await click("Close", dialog()); await dialog().waitFor({ state: "hidden" }); await go("/expenses?add"); await dialog().waitFor(); await page.mouse.click(8, 8); await dialog().waitFor({ state: "hidden" });
+});
+await step("dates are chosen from one button", async () => {
+  await go("/expenses"); await page.getByRole("button", { name: /^This month/ }).click(); await dialog().getByRole("link", { name: /^Today/ }).click(); await page.waitForURL(/from=/); await page.getByRole("button", { name: /^Today/ }).waitFor();
+});
 await step("the books agree", async () => { await go("/settings"); await sees("Yes. Every total matches the records behind it."); });
 
 await step("every screen loads, fits the width and logs no errors", async () => {
-  const seen = new Set(), queue = ["/", "/more", "/sales/new", "/sales/new?quick", "/sales/open", "/trips/new", "/days", "/purchases/new", "/bouquets/new", "/settings/history", "/setup", "/reset-password", "/offline"];
+  const seen = new Set(), queue = ["/", "/more", "/sales/new", "/sales/new?quick", "/sales/open", "/trips/new", "/days", "/purchases/new", "/bouquets/new", "/settings/history", "/setup", "/reset-password", "/offline", "/guide", "/log"];
   const shape = (u) => u.replace(/[0-9a-f-]{36}/, "[id]").split("?")[0];
   while (queue.length && seen.size < 90) {
     const path = queue.shift(), s = shape(path); if (seen.has(s)) continue; seen.add(s);

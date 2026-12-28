@@ -36,10 +36,12 @@
   --radius-lg: 16px;
   --radius-xl: 24px;
 
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236a5a62' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
+  :root { --top: env(safe-area-inset-top, 0px); --foot: env(safe-area-inset-bottom, 0px); --bar: 0px; }
   html { -webkit-text-size-adjust: 100%; scroll-padding-block: 5rem 7rem; }
   body { background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); font-size: 1rem; line-height: 1.45; font-feature-settings: "tnum"; }
   h1, h2, h3, .display { font-stretch: 92%; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
@@ -48,34 +50,43 @@
   button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   button:not(:disabled), [role="button"] { cursor: pointer; }
   input, select, textarea { font-size: 1.0625rem; } /* below 16px iOS zooms the page on focus */
+  /* Safari paints its own grey gradient on these and centres the date; draw them like every other field */
+  select, input[type="date"] { appearance: none; -webkit-appearance: none; }
+  select { background: var(--color-surface) var(--chevron) no-repeat right 0.75rem center / 1rem; padding-right: 2.25rem; text-overflow: ellipsis; }
+  input[type="date"] { min-width: 0; text-align: left; }
+  input[type="date"]::-webkit-date-and-time-value { margin: 0; min-height: 1.45em; text-align: left; }
   input[type="number"]::-webkit-inner-spin-button { display: none; }
   ::selection { background: var(--color-rani-tint); }
 }
 
 /* Anek is drawn by a Mumbai foundry and has a width axis: narrow for figures, so ₹1,23,456 stays large on a phone. */
-@utility display-num { font-stretch: 82%; font-weight: 560; letter-spacing: -0.015em; line-height: 1; font-feature-settings: "lnum", "tnum"; }
+@utility display-num { white-space: nowrap; font-stretch: 82%; font-weight: 560; letter-spacing: -0.015em; line-height: 1; font-feature-settings: "lnum", "tnum"; }
 @utility press { transition: transform 120ms var(--ease-out), background-color 140ms, border-color 140ms, color 140ms, opacity 140ms; &:active:not(:disabled) { transform: scale(0.96); } }
 @utility panel { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); }
 @utility control {
   width: 100%;
   min-height: 3rem;
   padding: 0.5rem 0.875rem;
-  background: var(--color-surface);
+  background-color: var(--color-surface);
   border: 1px solid var(--color-field);
   border-radius: var(--radius-md);
   color: var(--color-ink);
   &::placeholder { color: #7b6c74; }
   &[aria-invalid="true"] { border-color: var(--color-bad); box-shadow: 0 0 0 1px var(--color-bad); }
-  &:disabled { background: transparent; border-style: dashed; color: var(--color-soft); }
+  &:disabled { background-color: transparent; border-style: dashed; color: var(--color-soft); }
 }
 @utility scroll-quiet { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
 @utility scroll-none { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+/* the last button of a long form stays under the thumb */
+@utility sheet-foot { position: sticky; bottom: 0; z-index: 10; margin-inline: -1.25rem; padding: 0.75rem 1.25rem max(0.75rem, var(--foot)); background: var(--color-surface); border-top: 1px solid var(--color-line); @variant sm { margin-inline: -1.75rem; padding: 1rem 1.75rem 1.5rem; } }
 
 /* motion: one curve; things arrive from where they were touched */
 .glide { transition: transform 420ms var(--ease-out); }
 .sprout { transform-box: fill-box; transform-origin: center; animation: sprout 380ms var(--ease-out) backwards; }
 @keyframes sprout { from { transform: scale(0.2) rotate(-30deg); opacity: 0; } }
-@keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes pop { from { transform: translateY(12px); opacity: 0; } }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { transform: translateY(10px); opacity: 0; } }
 .rise { animation: rise 420ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
@@ -95,6 +106,6 @@
   *, ::before, ::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }
 @media print {
-  nav, aside, .no-print { display: none !important; }
+  nav, aside, [data-chrome], .no-print { display: none !important; }
   body { background: white; }
 }

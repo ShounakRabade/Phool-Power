@@ -2,10 +2,10 @@
 
 import clsx from "clsx";
 import { Command } from "cmdk";
-import { ChevronsUpDown, Paperclip, X } from "lucide-react";
+import { ChevronDown, ChevronsUpDown, Paperclip, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Dialog, Popover } from "radix-ui";
-import { useCallback, useId, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { button } from "@/components/ui";
 import { run } from "@/lib/actions";
@@ -20,6 +20,7 @@ export type FieldSpec = {
   type?: "text" | "tel" | "email" | "money" | "number" | "date" | "month" | "textarea" | "select" | "search" | "check" | "file";
   options?: Option[]; hint?: string; optional?: boolean; min?: string; max?: string;
   showIf?: { field: string; in: string[] }; bucket?: "receipts" | "products"; unit?: string; half?: boolean;
+  /** rarely needed: folded away so the form stays short */ more?: boolean;
 };
 
 const connectionLost: Result = { ok: false, message: "No connection. Your entry is still here: try again when you are back online." };
@@ -82,7 +83,7 @@ export function NumberInput({ value, onChange, prefix, suffix, className, signed
   return (
     <span className={clsx("relative block", className)}>
       {prefix && <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-soft" aria-hidden="true">{prefix}</span>}
-      <input {...rest} type="text" inputMode={signed ? "text" : "decimal"} autoComplete="off" value={value} className={clsx("control", prefix && "pl-7", suffix && "pr-16")}
+      <input {...rest} type="text" inputMode={signed ? "text" : "decimal"} autoComplete="off" value={value} className={clsx("control", prefix && "pl-7", suffix && (suffix.length > 7 ? "pr-24" : "pr-16"))}
         onChange={(e) => { const v = e.target.value.replaceAll(",", ""); if ((signed ? /^-?\d*\.?\d*$/ : /^\d*\.?\d*$/).test(v)) onChange(v); }} />
       {suffix && <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-soft">{suffix}</span>}
     </span>
@@ -95,6 +96,7 @@ export function SearchSelect({ id, value, onChange, options, placeholder = "Choo
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
   const selected = options.find((o) => o.value === value);
+  const long = options.length > 7 || Boolean(onCreate);
   const groups = [...new Set(options.map((o) => o.group ?? ""))];
   const pick = (v: string) => { onChange(v); setOpen(false); setTyped(""); };
   return (
@@ -111,7 +113,8 @@ export function SearchSelect({ id, value, onChange, options, placeholder = "Choo
       {/* not portalled: a portal inside a dialog cannot be scrolled by touch */}
       <Popover.Content id={`${id ?? "select"}-list`} align="start" sideOffset={4} collisionPadding={12} className="z-50 w-[max(var(--radix-popover-trigger-width),16rem)] max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border border-line bg-surface shadow-[0_8px_30px_rgb(46_19_31/0.18)]">
         <Command filter={(v, s, k) => ((k?.join(" ") ?? "").toLowerCase().includes(s.toLowerCase()) ? 1 : 0)} label={placeholder}>
-          <Command.Input value={typed} onValueChange={setTyped} placeholder="Type to search" className="w-full border-b border-line bg-transparent px-3 py-3 outline-none placeholder:text-[#7b6c74]" />
+          {/* a short list needs no search box, and no keyboard jumping up */}
+          <Command.Input value={typed} onValueChange={setTyped} placeholder="Type to search" autoFocus={long} readOnly={!long} className={long ? "w-full border-b border-line bg-transparent px-3 py-3 outline-none placeholder:text-[#7b6c74]" : "sr-only"} />
           <Command.List className="scroll-quiet max-h-64 overflow-y-auto overscroll-contain p-1">
             {!onCreate && <Command.Empty className="px-3 py-4 text-soft">Nothing matches</Command.Empty>}
             {groups.map((g) => (
@@ -192,21 +195,51 @@ export function Field({ spec, value, onChange, error, onBusy = () => {} }: { spe
 }
 
 // ------------------------------------------------------------------ sheet
+/** Keeps a drawer above the phone's keyboard, which on an iPhone covers the page instead of shrinking it. */
+function useKeyboard(on: boolean) {
+  const [box, setBox] = useState<{ bottom: number; height: number } | null>(null);
+  useEffect(() => {
+    const v = window.visualViewport;
+    if (!on || !v) return;
+    const read = () => { const covered = window.innerHeight - v.height - v.offsetTop; setBox(v.scale < 1.05 && covered > 80 ? { bottom: covered, height: v.height } : null); };
+    v.addEventListener("resize", read); v.addEventListener("scroll", read);
+    return () => { v.removeEventListener("resize", read); v.removeEventListener("scroll", read); setBox(null); };
+  }, [on]);
+  return box;
+}
+
+/** A drawer from the bottom on a phone, a window on a computer. The title and the last button stay in view while the middle scrolls. */
 export function Sheet({ open, onOpenChange, title, description, children, wide }: { open: boolean; onOpenChange: (o: boolean) => void; title: string; description?: ReactNode; children: ReactNode; wide?: boolean }) {
+  const keyboard = useKeyboard(open);
+  const typed = useRef(false), from = useRef<{ y: number; t: number } | null>(null);
+  const [pull, setPull] = useState(0);
+  const change = (o: boolean) => { typed.current = false; setPull(0); onOpenChange(o); };
+  // pulled down by its handle, unless something was typed: then only the cross closes it, so nothing is lost by accident
+  const drag = {
+    onPointerDown: (e: React.PointerEvent) => { if (e.pointerType === "mouse" || (e.target as Element).closest("button")) return; from.current = { y: e.clientY, t: e.timeStamp }; e.currentTarget.setPointerCapture(e.pointerId); },
+    onPointerMove: (e: React.PointerEvent) => { if (from.current) { const d = Math.max(0, e.clientY - from.current.y); setPull(typed.current ? d / 6 : d); } },
+    onPointerUp: (e: React.PointerEvent) => { const s = from.current; from.current = null; if (!s) return; const d = e.clientY - s.y; if (!typed.current && (d > 120 || (d > 30 && d / Math.max(1, e.timeStamp - s.t) > 0.5))) change(false); else setPull(0); },
+    onPointerCancel: () => { from.current = null; setPull(0); },
+  };
   return (
-    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+    <Dialog.Root open={open} onOpenChange={change}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-wine/55 motion-safe:animate-[fade_150ms_ease-out]" />
-        <Dialog.Content aria-describedby={undefined} onInteractOutside={(e) => e.preventDefault()}
-          className={clsx("scroll-quiet fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-xl bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 motion-safe:animate-[sheet-up_260ms_var(--ease-out)] sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100vw-3rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:p-7", wide ? "sm:max-w-2xl" : "sm:max-w-lg")}>
-          <div className="mb-4 flex items-start justify-between gap-4">
-            <div>
-              <Dialog.Title className="text-2xl">{title}</Dialog.Title>
-              {description && <div className="mt-1 text-soft">{description}</div>}
+        <Dialog.Content aria-describedby={undefined} onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }} onInputCapture={(e) => { if (!(e.target as Element).closest("[data-search]")) typed.current = true; }}
+          onInteractOutside={(e) => { if (typed.current || (e.target as Element | null)?.closest?.("[data-sonner-toaster]")) e.preventDefault(); }}
+          style={{ ...(keyboard ? { bottom: keyboard.bottom, maxHeight: keyboard.height - 12 } : {}), ...(pull ? { transform: `translateY(${pull}px)` } : { transition: "transform 200ms var(--ease-out)" }) }}
+          className={clsx("fixed inset-x-0 bottom-0 z-50 flex max-h-[calc(100dvh-var(--top)-1.25rem)] flex-col overflow-hidden rounded-t-xl bg-surface outline-none! motion-safe:animate-[sheet-up_300ms_var(--ease-out)] sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[min(92dvh,60rem)] sm:w-[calc(100vw-3rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:motion-safe:animate-[pop_200ms_var(--ease-out)]", wide ? "sm:max-w-2xl" : "sm:max-w-lg")}>
+          <div {...drag} className="shrink-0 touch-none select-none px-5 pb-3 pt-2 sm:touch-auto sm:select-auto sm:px-7 sm:pt-6">
+            <span className="mx-auto mb-2 block h-1 w-10 rounded-full bg-line sm:hidden" aria-hidden="true" />
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <Dialog.Title className="text-2xl [overflow-wrap:anywhere]">{title}</Dialog.Title>
+                {description && <div className="mt-1 text-soft">{description}</div>}
+              </div>
+              <Dialog.Close className="press -mr-2 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-full text-soft hover:bg-mist" aria-label="Close"><X className="size-5" /></Dialog.Close>
             </div>
-            <Dialog.Close className="-mr-2 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-md text-soft hover:bg-mist" aria-label="Close"><X className="size-5" /></Dialog.Close>
           </div>
-          {children}
+          <div className="scroll-quiet min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(1.25rem,var(--foot))] pt-1 has-[.sheet-foot]:pb-0 sm:px-7 sm:pb-7">{children}</div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
@@ -227,21 +260,33 @@ export function ActionForm({ op, id, fields, initial = {}, extra, submit, succes
   const [uploading, setUploading] = useState(false);
   const { save, busy, error } = useSave(op);
   const visible = fields.filter((f) => !f.showIf || f.showIf.in.includes(String(values[f.showIf.field])));
+  const folded = visible.filter((f) => f.more);
+  const grid = (list: FieldSpec[]) => (
+    <div className="grid grid-cols-2 gap-x-3 gap-y-4">
+      {list.map((f) => (
+        <div key={f.name} className={f.half ? clsx("col-span-1 min-w-0", !error?.fields && "self-end") : "col-span-2 min-w-0"}>
+          <Field spec={f} value={values[f.name]} onChange={(v) => setValues((s) => ({ ...s, [f.name]: v }))} error={error?.fields?.[f.name]} onBusy={setUploading} />
+        </div>
+      ))}
+    </div>
+  );
   return (
     <form noValidate onSubmit={(e) => {
       e.preventDefault();
       const { paid_from, ...rest } = Object.fromEntries(visible.map((f) => [f.name, values[f.name]]));
       void save({ ...rest, ...(paid_from !== undefined ? splitPaidFrom(paid_from) : {}), ...extra }, { id, success, then: (saved) => { onDone?.(); if (goTo) router.push(goTo.replace("[id]", saved ?? "")); router.refresh(); } });
     }}>
-      <div className="grid grid-cols-2 gap-x-3 gap-y-4">
-        {visible.map((f) => (
-          <div key={f.name} className={f.half ? "col-span-1" : "col-span-2"}>
-            <Field spec={f} value={values[f.name]} onChange={(v) => setValues((s) => ({ ...s, [f.name]: v }))} error={error?.fields?.[f.name]} onBusy={setUploading} />
-          </div>
-        ))}
+      {grid(visible.filter((f) => !f.more))}
+      {folded.length > 0 && (
+        <details className="group mt-4" open={folded.some((f) => error?.fields?.[f.name]) || undefined}>
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-semibold text-rani [&::-webkit-details-marker]:hidden"><ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden="true" />More details</summary>
+          <div className="pt-2">{grid(folded)}</div>
+        </details>
+      )}
+      <div className="sheet-foot mt-5">
+        {error && <p role="alert" className="mb-3 rounded-md bg-bad-tint px-4 py-3 font-semibold text-bad">{visible.some((f) => error.fields?.[f.name]) ? "Check the fields marked in red" : error.message}</p>}
+        <button type="submit" disabled={busy || uploading} className={button(danger ? "danger" : "primary", "min-h-13 w-full")}>{busy ? "Saving" : submit}</button>
       </div>
-      {error && !visible.some((f) => error.fields?.[f.name]) && <p role="alert" className="mt-4 rounded-md bg-bad-tint px-4 py-3 font-semibold text-bad">{error.message}</p>}
-      <button type="submit" disabled={busy || uploading} className={button(danger ? "danger" : "primary", "mt-5 w-full")}>{busy ? "Saving" : submit}</button>
     </form>
   );
 }

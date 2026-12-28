@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { DayPicker } from "@/components/day-picker";
 import { ClosingForm } from "@/components/closing-form";
 import { FormButton } from "@/components/form";
 import { button, Figures, Notice, PageHeader, Rows, Section, Tag } from "@/components/ui";
 import { must, settings, shop } from "@/lib/data";
 import { reasonField } from "@/lib/fields";
-import { addDays, dateTime, longDate, money, shortDate, today, weekday } from "@/lib/format";
+import { dateTime, longDate, money, shortDate, today, weekday } from "@/lib/format";
 import type { DaySummary } from "@/lib/types";
 
 export const metadata = { title: "Daily closing" };
@@ -26,11 +27,8 @@ export default async function Closing({ searchParams }: { searchParams: Promise<
   const drift = closing && s.expected_cash !== closing.expected_cash;
   return (
     <>
-      <PageHeader title="Daily closing" note={<span className="flex flex-wrap items-center gap-2">{weekday(date)} {closing ? <Tag tone="good">Closed</Tag> : <Tag>Open</Tag>}</span>}>
-        {date > info.commencement_date && <Link className={button("quiet")} href={`/closing?date=${addDays(date, -1)}`}>Previous day</Link>}
-        {date < t && <Link className={button("quiet")} href={`/closing?date=${addDays(date, 1)}`}>Next day</Link>}
-      </PageHeader>
-      <form action="/closing" className="mb-8 flex max-w-xs items-end gap-2" key={date}><label className="flex-1 text-sm font-semibold">Day<input type="date" name="date" min={info.commencement_date} max={t} defaultValue={date} className="control mt-1 font-normal" /></label><button className={button("quiet")}>Go</button></form>
+      <PageHeader title="Daily closing" note={<span className="flex flex-wrap items-center gap-2">{weekday(date)} {closing ? <Tag tone="good">Closed</Tag> : <Tag>Open</Tag>}</span>} />
+      <DayPicker date={date} min={info.commencement_date} max={t} path="/closing" />
       {waiting > 0 && !closing && <div className="mb-8"><Notice action={<Link href="/sales/open" className={button("quiet")}>Add them now</Link>}>{waiting} quick {waiting === 1 ? "sale" : "sales"} from this day still {waiting === 1 ? "needs its" : "need their"} flowers. Add them before closing so the stock used is right.</Notice></div>}
       <div className="grid gap-x-12 gap-y-10 lg:grid-cols-2">
         <div>

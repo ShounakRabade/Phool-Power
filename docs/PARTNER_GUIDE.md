@@ -9,7 +9,7 @@ Open https://phool-power.vercel.app and sign in with your own email and password
 ## 2. Put it on your phone
 
 - **Android, Chrome:** three dots, Add to Home screen, Install.
-- **iPhone, Safari:** Share button, Add to Home Screen.
+- **iPhone, Safari:** Share button, Add to Home Screen. If you added it before 28 December 2026, remove the icon and add it again so the top of the screen updates.
 
 It opens full screen like any app. Open it once while you have internet before relying on it in a weak spot.
 
@@ -18,7 +18,7 @@ It opens full screen like any app. Open it once while you have internet before r
 Today shows what is left to set up. Do these three first.
 
 1. **Starting capital.** ₹10,000 each. Pick the date the money came in and where it went.
-2. **Flowers and materials.** Stock, New item. Give each thing its unit (stem, sheet, metre), how many days it stays fresh, and a counter price for one. The app chooses a drawing from the name; you can change the flower and colour. If you buy in bunches, open the item and use Add unit.
+2. **Flowers and materials.** Stock, Add stock, Something new. Give each thing its unit (stem, sheet, metre), how many days it stays fresh, and a counter price for one. The app chooses a drawing from the name; you can change the flower and colour. If you buy in bunches, open the item and use Add unit.
 3. **Opening stock.** Market trips, new trip, dated the day you bought it. Tap each flower, set how many and the price.
 
 Designs can wait. You can save one while you sell it.
@@ -26,6 +26,8 @@ Designs can wait. You can save one while you sell it.
 The shop opened on 4 December 2026. Enter sales and costs since then with their real dates, **in date order, market trips before the sales that used them**.
 
 Rent of ₹15,000 is a monthly reminder. It becomes an expense only when you record it and say who paid.
+
+Stuck at any point? Tap **?** at the top of the screen you are on.
 
 ## 4. Agree on these habits
 

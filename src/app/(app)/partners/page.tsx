@@ -7,7 +7,7 @@ import { accountOptions, dateField, reasonField } from "@/lib/fields";
 import { addDays, dayOf, longDate, money, shortDate, today } from "@/lib/format";
 import type { PartnerSummary, Pnl } from "@/lib/types";
 
-export const metadata = { title: "Partner ledger" };
+export const metadata = { title: "Partners" };
 const kinds: Record<string, string> = { initial_capital: "Starting capital", additional_capital: "Added capital", withdrawal: "Withdrawal", reimbursement: "Reimbursement", profit_allocation: "Profit allocated", profit_distribution: "Profit paid out" };
 type T = { id: string; txn_date: string; kind: string; amount: number; notes: string | null; status: string; entered_at: string; reversal_reason: string | null; partner: { full_name: string }; account: { name: string } | null; by: { full_name: string } };
 type Al = { id: string; period_start: string; period_end: string; net_profit: number; status: string; by: { full_name: string } };
@@ -31,8 +31,8 @@ export default async function Partners() {
   const link = (table: string, id: string) => (table === "purchases" ? `/purchases/${id}` : undefined);
   return (
     <>
-      <PageHeader title="Partner ledger" note="Money you put in is not income, and money you take out is not an expense. Both are kept here, apart from the shop's profit." />
-      <div className="mb-8 flex flex-wrap gap-2">
+      <PageHeader title="Partners" note="What each of you put in, spent and took out. It never counts as sales or expenses." />
+      <div className="mb-8 flex flex-wrap gap-2 max-sm:grid max-sm:grid-cols-2 max-sm:[&>:first-child]:col-span-2">
         <FormButton label="Add contribution" title="Add a contribution" description="Money a partner puts into the shop." {...form("Record contribution")} fields={[...form("").fields.slice(0, 1), { name: "kind", label: "Kind", type: "select", options: [{ value: "initial_capital", label: "Starting capital" }, { value: "additional_capital", label: "Added later" }] }, ...form("").fields.slice(1)]} initial={{ date: noCapital ? info.commencement_date : t, kind: noCapital ? "initial_capital" : "additional_capital", ...(noCapital ? { amount: "10000" } : {}) }} />
         <FormButton tone="quiet" label="Reimburse" title="Reimburse a partner" description="Pays back what they spent from their own pocket." {...form("Record reimbursement")} extra={{ kind: "reimbursement" }} />
         <FormButton tone="quiet" label="Withdraw capital" title="Withdraw capital" description="Reduces that partner's capital." {...form("Record withdrawal")} extra={{ kind: "withdrawal" }} />

@@ -2,9 +2,17 @@
 
 On a phone, the bar at the bottom has Today, Stock, Sell, Insights and More. On a computer, everything is on the left. Nobody is ever asked for a customer's phone number.
 
+## When you are stuck
+
+Tap **?** at the top of any screen (on a computer, Help with this screen). It opens the steps for the screen you are on, then what to do when something is wrong. **Open the full guide** has everything, a search box, and a short list called Your first week that you tick off as you learn. A worker sees only what a worker can do.
+
 ## Today
 
-The day's bouquets stand on a shelf with their prices. Tap one to see it, collect money, correct it or cancel it. Below are who is at the counter and the few things that need doing.
+The day's bouquets stand on a shelf with their prices. Tap one to see it, collect money, correct it or cancel it. Below are who is at the counter, four shortcuts (Bought stock, Paid a bill, Threw flowers, Count cash) and the few things that need doing.
+
+## Day log
+
+Open it from Today or More. It lists everything recorded on a day, in order: sales, stock, expenses, waste, counts, money moved, wages, hours and closings, with who did it and the day's totals. Use the arrows to go back a day. Tap a line to open the record.
 
 ## Sell
 
@@ -15,7 +23,7 @@ The day's bouquets stand on a shelf with their prices. Tap one to see it, collec
 
 **Keep this design**, in the same place, adds the bouquet to your designs at the asking price.
 
-**Several customers at once.** Next customer starts another slip. Tap between them in any order; they survive a locked phone or a restart.
+**Several customers at once.** Next starts another slip. Tap between them in any order; they survive a locked phone or a restart.
 
 **A big rush.** Just the amount: type it, tap how they paid. The sale waits under **To finish** until someone adds the flowers. Until then the stock is too high by those flowers.
 
@@ -33,9 +41,11 @@ Each flower is a bucket: how full it is shows how much is left, and tired flower
 
 Tap a bucket to say how long a batch is **still good** for, or to **throw some out** with a reason. Expired flowers cannot be sold until you check them. **Count, price and history** is where you correct the number after counting by hand, and change the drawing, colour and counter price.
 
+**Add stock** asks where it came from. *From the market* starts a market trip, *Delivered by a supplier* records a bill, and *Something new* adds a flower or material you never kept before.
+
 ## Market trips
 
-Tap what you brought back. The last quantity and price are already filled in. Add the market, who went, the fuel, and who paid. One trip records the purchase, fills the buckets and keeps the fuel as an expense, so you can see what each visit really cost. For something a supplier delivered, use Purchases, Other purchase.
+Tap what you brought back. The last quantity and price are already filled in. Something missing from the list? **Not in this list** adds it there. Add the market, who went, the fuel, and who paid. If the phone closes the app half way, the trip is still there when you come back. One trip records the purchase, fills the buckets and keeps the fuel as an expense, so you can see what each visit really cost. For something a supplier delivered, use Stock, Add stock.
 
 A trip or purchase cannot be cancelled once its stock has been used.
 
@@ -45,7 +55,7 @@ A trip or purchase cannot be cancelled once its stock has been used.
 
 ## Insights
 
-Where every ₹100 goes, the flowers you sell and waste, which designs earn, busy hours, what bargaining costs, how each person sells, and what the market trips cost. Pick the dates at the top.
+Where every ₹100 goes, the flowers you sell and waste, which designs earn, busy hours, what bargaining costs, how each person sells, and what the market trips cost. Tap the dates at the top to change them.
 
 ## Designs
 
@@ -68,7 +78,7 @@ To change the amount, date or payer, cancel the expense and add it again.
 
 After payroll is confirmed, attendance for that month is locked. Undo the confirmation to change it.
 
-## Partner ledger
+## Partners
 
 - **Add contribution:** money you put into the shop.
 - **Reimburse:** pays back what you spent personally.

@@ -28,7 +28,8 @@ await w.goto(`${base}/sales/new`); await w.waitForLoadState("networkidle"); awai
 await w.waitForFunction(() => !Object.entries(localStorage).some(([k, v]) => k.startsWith("pp-outbox") && v !== "[]"), null, { timeout: 15000 });
 await w.goto(`${base}/`); await w.getByRole("button", { name: /^Six roses, ₹250/ }).first().click(); await w.getByRole("dialog").getByRole("button", { name: "Cancel sale" }).waitFor(); assert.equal(await w.getByRole("dialog").getByRole("link", { name: "Correct" }).count(), 0);
 await w.goto(`${base}/inventory`); await w.locator("main li button").filter({ hasText: "Red rose" }).click(); await w.getByRole("dialog").waitFor(); assert(!/Bought at/.test(await text(w)), "the worker sees what flowers cost");
-for (const path of ["/money", "/partners", "/expenses", "/purchases", "/trips", "/closing", "/reports/fin_pnl", "/settings", "/setup", "/sales", "/employees", "/payroll", "/bouquets", "/customers", "/settings/history"]) { await w.goto(base + path); await w.waitForLoadState("networkidle"); assert.equal(new URL(w.url()).pathname, "/", `the worker can open ${path}`); }
+for (const path of ["/money", "/partners", "/expenses", "/purchases", "/trips", "/closing", "/reports/fin_pnl", "/settings", "/setup", "/sales", "/employees", "/payroll", "/bouquets", "/customers", "/settings/history", "/log"]) { await w.goto(base + path); await w.waitForLoadState("networkidle"); assert.equal(new URL(w.url()).pathname, "/", `the worker can open ${path}`); }
+await w.goto(`${base}/guide`); await w.waitForLoadState("networkidle"); assert.equal(new URL(w.url()).pathname, "/guide"); assert(!/Pay a salary|Partner|market trip/i.test(await text(w)), "the worker's guide covers partner screens");
 const csv = await w.request.get(`${base}/reports/fin_pnl/csv?from=2026-12-04&to=${today}`); assert(!/csv/.test(csv.headers()["content-type"] ?? ""), "the worker can download reports");
 await w.goto(`${base}/more`); await w.getByRole("button", { name: /Sign out/ }).last().click(); await w.waitForURL(/login/);
 console.log("ok the worker sells, sees the shelf and their own sales, and nothing else opens");
@@ -40,10 +41,10 @@ const { data: c, error } = await api.rpc("counter"); assert(!error, error?.messa
 console.log("ok the same holds straight at the API, costs included");
 
 const a = await enter("admin");
-for (const path of ["/", "/money", "/partners", "/settings", "/settings/history", "/days", "/closing"]) { await a.goto(base + path); await a.waitForLoadState("networkidle"); assert.equal(new URL(a.url()).pathname, path); assert(!/Something went wrong/.test(await text(a))); }
+for (const path of ["/", "/money", "/partners", "/settings", "/settings/history", "/days", "/closing", "/log", "/guide"]) { await a.goto(base + path); await a.waitForLoadState("networkidle"); assert.equal(new URL(a.url()).pathname, path); assert(!/Something went wrong/.test(await text(a))); }
 await a.goto(`${base}/settings`); assert.match(await text(a), /worker@example\.com/);
-for (const path of ["/", "/more", "/settings", "/days", "/trips/new"]) { await a.goto(base + path); await a.waitForLoadState("networkidle"); assert(!/admin@example/.test(await text(a)), `${path} shows the admin's email`); }
-await a.getByText("Who went?").waitFor(); assert.equal(await a.getByRole("button", { name: "Admin", exact: true }).count(), 0, "the admin is offered for a market trip");
+for (const path of ["/", "/more", "/settings", "/days", "/trips/new", "/log", "/guide"]) { await a.goto(base + path); await a.waitForLoadState("networkidle"); assert(!/admin@example/.test(await text(a)), `${path} shows the admin's email`); }
+await a.goto(`${base}/trips/new`); await a.waitForLoadState("networkidle"); await a.locator("main button[aria-pressed]").filter({ hasText: "Red rose" }).click(); await a.getByText("Who went?").waitFor(); assert.equal(await a.getByRole("button", { name: "Admin", exact: true }).count(), 0, "the admin is offered for a market trip");
 await a.goto(`${base}/`); assert.equal(await a.getByRole("button", { name: "I am here" }).count(), 0, "the admin is offered the counter");
 console.log("ok the admin opens everything");
 

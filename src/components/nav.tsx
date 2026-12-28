@@ -1,10 +1,11 @@
 "use client";
 
 import clsx from "clsx";
-import { LayoutGrid, LogOut, Plus } from "lucide-react";
+import { CircleHelp, LayoutGrid, LogOut, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Wordmark } from "@/components/brand";
+import { HelpButton } from "@/components/help";
 import { button } from "@/components/ui";
 import { signOut } from "@/lib/auth-actions";
 import { groups, home, money, pending, stock, type NavLink } from "@/lib/links";
@@ -34,7 +35,8 @@ export function Sidebar({ name, role }: { name: string; role: string }) {
           </div>
         ))}
       </nav>
-      <div className="mt-6 flex items-center justify-between gap-2 border-t border-line pl-3 pt-3">
+      <HelpButton worker={worker} className="mt-6 min-h-11 gap-2.5 rounded-md border border-line px-3 font-semibold hover:bg-mist"><CircleHelp className="size-[1.125rem] text-rani" strokeWidth={1.75} aria-hidden="true" />Help with this screen</HelpButton>
+      <div className="mt-4 flex items-center justify-between gap-2 border-t border-line pl-3 pt-3">
         <span className="min-w-0"><span className="block truncate font-semibold">{name}</span>{role !== "admin" && <span className="block text-sm capitalize text-soft">{role}</span>}</span>
         <form action={signOut}><button aria-label="Sign out" title="Sign out" className="press flex size-11 items-center justify-center rounded-md text-soft hover:bg-mist"><LogOut className="size-[1.125rem]" strokeWidth={1.75} /></button></form>
       </div>
@@ -59,10 +61,10 @@ export function BottomNav({ role }: { role: string }) {
     );
   };
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav data-chrome aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[var(--foot)] lg:hidden">
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {item(tabs[0])}{item(tabs[1])}
-        <li className="flex justify-center"><Link href="/sales/new" className="press -mt-5 flex size-[4.25rem] flex-col items-center justify-center rounded-full border-4 border-canvas bg-rani font-semibold text-white"><Plus className="size-6" strokeWidth={2.25} aria-hidden="true" /><span className="text-sm leading-none">Sell</span></Link></li>
+        <li className="flex justify-center px-1"><Link href="/sales/new" className="press my-1.5 flex w-full max-w-[4.75rem] flex-col items-center justify-center gap-0.5 rounded-[14px] bg-rani text-[0.8125rem] font-semibold text-white"><Plus className="size-6" strokeWidth={2.25} aria-hidden="true" />Sell</Link></li>
         {item(tabs[2])}{item(more)}
       </ul>
     </nav>

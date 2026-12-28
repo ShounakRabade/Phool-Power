@@ -1,4 +1,4 @@
-import { Boxes, CalendarDays, ChartNoAxesCombined, ClipboardCheck, FileText, Flower2, HandCoins, IndianRupee, Landmark, ReceiptIndianRupee, Settings, ShoppingBasket, Store, Truck, UserRound, Users, WalletCards, type LucideIcon } from "lucide-react";
+import { BookOpen, Boxes, CalendarDays, ChartNoAxesCombined, ClipboardCheck, FileText, Flower2, HandCoins, IndianRupee, Landmark, NotebookText, ReceiptIndianRupee, Settings, ShoppingBasket, Store, Truck, UserRound, Users, WalletCards, type LucideIcon } from "lucide-react";
 
 export type NavLink = { href: string; label: string; about: string; icon: LucideIcon; everyone?: boolean };
 export const home: NavLink = { href: "/", label: "Today", about: "Today's bouquets and what needs doing", icon: Store, everyone: true };
@@ -6,10 +6,13 @@ export const stock: NavLink = { href: "/inventory", label: "Stock", about: "What
 export const money: NavLink = { href: "/money", label: "Insights", about: "What sells, what it earns and where the money goes", icon: ChartNoAxesCombined };
 export const pending: NavLink = { href: "/sales/open", label: "To finish", about: "Money still owed, and quick sales without flowers", icon: HandCoins, everyone: true };
 
+export const guide: NavLink = { href: "/guide", label: "Guide", about: "How to do anything, and what to do when something goes wrong", icon: BookOpen, everyone: true };
+
 export const groups: { title: string; links: NavLink[] }[] = [
   { title: "Selling", links: [
     { href: "/sales", label: "Sales", about: "Every sale, by date", icon: ReceiptIndianRupee },
     pending,
+    { href: "/log", label: "Day log", about: "All that happened on a day, in order", icon: NotebookText },
     { href: "/bouquets", label: "Designs", about: "The bouquets you offer, and what goes into each", icon: ShoppingBasket },
     { href: "/customers", label: "Regulars", about: "People who keep coming back, by name only", icon: UserRound },
   ] },

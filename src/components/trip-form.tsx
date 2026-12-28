@@ -3,11 +3,12 @@
 import clsx from "clsx";
 import { Car, Minus, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMemo, useState, type CSSProperties } from "react";
+import { useMemo, useRef, useState, type CSSProperties } from "react";
 import { Bucket } from "@/components/buckets";
 import { Head } from "@/components/flora";
-import { FieldError, Label, NumberInput, SearchSelect, splitPaidFrom, useSave } from "@/components/form";
+import { ActionForm, Label, NumberInput, SearchSelect, Sheet, splitPaidFrom, useSave, type FieldSpec } from "@/components/form";
 import { Tick } from "@/components/tick";
+import { useDraft } from "@/components/use-draft";
 import { button, PageHeader } from "@/components/ui";
 import { run } from "@/lib/actions";
 import { paidFromField } from "@/lib/fields";
@@ -20,8 +21,8 @@ type Line = { item_id: string; quantity: string; unit_name: string; unit_price: 
 export type Buyable = CounterItem & { shelf_life: number | null; units: { unit_name: string; factor: number }[]; last: { quantity: number; unit_name: string; unit_price: number } | null };
 
 /** The whole market visit in one go: what came back, what it cost to fetch, who went. */
-export function TripForm({ items, people, me, suppliers: known, accounts, partners, fuel, today, opened, start, places, lastFuel }: {
-  items: Buyable[]; people: Person[]; me: string; suppliers: { id: string; name: string }[]; accounts: AccountOption[]; partners: PartnerOption[]; fuel: string; today: string; opened: string; start?: string; places: string[]; lastFuel: number[];
+export function TripForm({ items, people, me, suppliers: known, accounts, partners, fuel, today, opened, start, places, lastFuel, itemFields }: {
+  items: Buyable[]; people: Person[]; me: string; suppliers: { id: string; name: string }[]; accounts: AccountOption[]; partners: PartnerOption[]; fuel: string; today: string; opened: string; start?: string; places: string[]; lastFuel: number[]; itemFields: FieldSpec[];
 }) {
   const router = useRouter();
   const by = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
@@ -31,6 +32,11 @@ export function TripForm({ items, people, me, suppliers: known, accounts, partne
   const [travel, setTravel] = useState(""), [payer, setPayer] = useState(""), [fuelPayer, setFuelPayer] = useState("");
   const [later, setLater] = useState(false), [paidNow, setPaidNow] = useState(""), [supplier, setSupplier] = useState(""), [suppliers, setSuppliers] = useState(known), [notes, setNotes] = useState("");
   const { save, busy, error, setError } = useSave("record_trip");
+  const [adding, setAdding] = useState(false), bought = useRef<HTMLDivElement>(null);
+  const draft = useDraft(start ? null : `pp-trip-${me}`, { date, lines, who, place, km, travel, payer, fuelPayer, later, paidNow, supplier, notes }, !lines.length && !travel, (v) => {
+    setDate(v.date > today ? today : v.date); setLines(v.lines.filter((l) => by.has(l.item_id))); setWho(v.who); setPlace(v.place); setKm(v.km); setTravel(v.travel); setPayer(v.payer); setFuelPayer(v.fuelPayer); setLater(v.later); setPaidNow(v.paidNow); setSupplier(v.supplier); setNotes(v.notes);
+  });
+  const again = () => { draft.dismiss(); setDate(today); setLines([]); setKm(""); setTravel(""); setPayer(""); setFuelPayer(""); setLater(false); setPaidNow(""); setSupplier(""); setNotes(""); };
   const goods = rupees(lines.reduce((s, l) => s + lineTotal(l.quantity, l.unit_price), 0)), all = rupees(paise(goods) + paise(travel));
   const owe = later ? rupees(paise(goods) - paise(paidNow)) : 0;
   const payers = paidFromField(accounts, partners).options!;
@@ -54,16 +60,17 @@ export function TripForm({ items, people, me, suppliers: known, accounts, partne
       trip_date: date, member_id: who, place, distance_km: km, notes,
       purchases: lines.length ? [{ supplier_id: supplier, items: lines, payments: now > 0 ? [{ amount: now.toFixed(2), ...splitPaidFrom(payer) }] : [] }] : [],
       travel: Number(travel) > 0 ? [{ category_id: fuel, description: `Trip to ${place.trim()}`, amount: travel, ...splitPaidFrom(fuelPayer || payer) }] : [],
-    }, { success: "Trip saved and the buckets are full", then: (id) => router.push(`/trips/${id}`) });
+    }, { success: "Trip saved and the buckets are full", then: (id) => { draft.forget(); router.push(`/trips/${id}`); } });
   }
   const groups = ([["flower", "Flowers"], ["material", "Wraps and materials"]] as const).map(([k, title]) => ({ title, list: items.filter((i) => i.kind === k) })).filter((g) => g.list.length);
 
   return (
     <>
       <PageHeader title="Market trip" back={{ href: "/trips", label: "Market trips" }} note="Tap what you brought back. The last amount and price are filled in for you." />
-      <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_24rem]">
+      {draft.found && <div className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-md bg-warn-tint py-1.5 pl-4 pr-2 text-warn"><span>Carried on from where you left off.</span><button type="button" onClick={again} className="press min-h-11 rounded-md px-3 font-semibold underline underline-offset-4">Start again</button></div>}
+      <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div className="min-w-0 space-y-6">
-          {!items.length && <p className="panel p-4 text-soft">Add the flowers you buy on the Stock page first. You can still record the fuel here.</p>}
+          {!items.length && <p className="panel p-4 text-soft">Nothing is on your list yet. Add the first flower below, and it is one tap from then on.</p>}
           {groups.map((g) => (
             <section key={g.title}>
               <h2 className="mb-2 text-xl">{g.title}</h2>
@@ -76,9 +83,10 @@ export function TripForm({ items, people, me, suppliers: known, accounts, partne
               </ul>
             </section>
           ))}
+          <button type="button" onClick={() => setAdding(true)} className="press flex min-h-14 w-full items-center gap-3 rounded-lg border border-dashed border-field px-4 text-left font-semibold"><Plus className="size-5 text-rani" aria-hidden="true" />Not in this list</button>
         </div>
 
-        <div className="space-y-4 self-start lg:sticky lg:top-8">
+        <div ref={bought} className="scroll-mt-20 space-y-4 self-start lg:sticky lg:top-8">
           {lines.length > 0 && (
             <section aria-label="What you bought" className="panel divide-y divide-line px-4">
               {lines.map((l) => {
@@ -96,9 +104,9 @@ export function TripForm({ items, people, me, suppliers: known, accounts, partne
                       <NumberInput aria-label={`Price for one ${l.unit_name} of ${i.name}`} prefix="₹" suffix={`a ${l.unit_name}`} value={l.unit_price} onChange={(v) => change(l.item_id, { unit_price: v })} />
                     </div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-soft">
-                      {i.units.length > 0 && <label>In <select aria-label={`Unit for ${i.name}`} value={l.unit_name} onChange={(e) => change(l.item_id, { unit_name: e.target.value })} className="rounded-sm border border-line bg-surface px-1 py-1 text-ink"><option value={i.unit}>{i.unit}</option>{i.units.map((u) => <option key={u.unit_name} value={u.unit_name}>{u.unit_name} of {qty(u.factor)}</option>)}</select></label>}
+                      {i.units.length > 0 && <label>In <select aria-label={`Unit for ${i.name}`} value={l.unit_name} onChange={(e) => change(l.item_id, { unit_name: e.target.value })} className="min-h-10 rounded-sm border border-line py-1 pl-2 pr-7 text-base text-ink [background-position:right_0.4rem_center]"><option value={i.unit}>{i.unit}</option>{i.units.map((u) => <option key={u.unit_name} value={u.unit_name}>{u.unit_name} of {qty(u.factor)}</option>)}</select></label>}
                       {factor !== 1 && n > 0 && <span>{withUnit(n * factor, i.unit)} in all</span>}
-                      {i.kind === "flower" && <label>Fresh until <input type="date" aria-label={`${i.name} fresh until`} min={date} value={l.expiry_date} onChange={(e) => change(l.item_id, { expiry_date: e.target.value })} className="rounded-sm border border-line bg-surface px-1 py-1 text-ink" /></label>}
+                      {i.kind === "flower" && <label>Fresh until <input type="date" aria-label={`${i.name} fresh until`} min={date} value={l.expiry_date} onChange={(e) => change(l.item_id, { expiry_date: e.target.value })} className="ml-1 min-h-10 rounded-sm border border-line bg-surface px-2 py-1 text-base text-ink" /></label>}
                     </div>
                   </div>
                 );
@@ -132,11 +140,15 @@ export function TripForm({ items, people, me, suppliers: known, accounts, partne
             )}
             {Number(travel) > 0 && <div><Label htmlFor="t-fp">Who paid for the fuel?</Label><select id="t-fp" className="control" value={fuelPayer || payer} onChange={(e) => setFuelPayer(e.target.value)}><option value="">Choose</option>{payers.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>}
             <div><Label htmlFor="t-note" optional>Note</Label><input id="t-note" className="control" value={notes} maxLength={300} onChange={(e) => setNotes(e.target.value)} /></div>
-            <FieldError>{error?.message}</FieldError>
-            <button type="button" onClick={() => void submit()} disabled={busy} className={button("primary", "min-h-14 w-full")}>{busy ? "Saving" : "Save trip"}</button>
+          </section>
+          {/* on a phone the total and the way out stay in reach however long the list gets */}
+          <section aria-label="Save" className="z-20 space-y-2 border-line bg-surface max-lg:sticky max-lg:bottom-[calc(4rem+var(--foot))] max-lg:-mx-4 max-lg:border-t max-lg:px-4 max-lg:py-3 lg:rounded-lg lg:border lg:p-4">
+            {error && <p role="alert" className="rounded-md bg-bad-tint px-3 py-2 font-semibold text-bad">{error.message}</p>}
+            <div className="flex items-center gap-4"><button type="button" onClick={() => bought.current?.scrollIntoView({ behavior: "smooth" })} aria-label="See what you added" className="press min-h-11 min-w-20 text-left leading-tight lg:hidden"><span className="block text-sm text-soft">{lines.length} {lines.length === 1 ? "item" : "items"}</span><strong className="display-num text-xl">{money(all)}</strong></button><button type="button" onClick={() => void submit()} disabled={busy} className={button("primary", "min-h-13 flex-1")}>{busy ? "Saving" : "Save trip"}</button></div>
           </section>
         </div>
       </div>
+      <Sheet open={adding} onOpenChange={setAdding} title="Add a flower or material" description="It joins the list here, ready to tap."><ActionForm op="save:inventory_items" fields={itemFields} submit="Add item" success="Added. Tap it to say how many." initial={{ stock_unit: "stem" }} onDone={() => setAdding(false)} /></Sheet>
     </>
   );
 }

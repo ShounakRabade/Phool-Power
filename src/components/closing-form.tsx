@@ -1,9 +1,11 @@
 "use client";
 
 import { Minus, Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FieldError, Label, NumberInput, useSave } from "@/components/form";
 import { Tick } from "@/components/tick";
+import { useDraft } from "@/components/use-draft";
 import { button } from "@/components/ui";
 import { money } from "@/lib/format";
 import { paise, rupees } from "@/lib/money";
@@ -12,8 +14,11 @@ import { paise, rupees } from "@/lib/money";
 const notes = [[500, "#8b8f7f"], [200, "#e0912f"], [100, "#9a86bd"], [50, "#3f9fb5"], [20, "#b6b848"], [10, "#a4714a"]] as const;
 
 export function ClosingForm({ date, expected }: { date: string; expected: number }) {
+  const router = useRouter();
   const [counted, setCounted] = useState(""), [byNote, setByNote] = useState<Record<string, string> | null>({}), [why, setWhy] = useState("");
   const { save, busy, error } = useSave("close_day");
+  // a customer can walk in halfway through the count
+  const draft = useDraft(`pp-count-${date}`, { counted, byNote, why }, counted === "", (v) => { setCounted(v.counted); setByNote(v.byNote); setWhy(v.why); });
   const difference = counted === "" ? null : rupees(paise(counted) - paise(expected));
   const count = (k: string, v: string) => {
     const next = { ...byNote, [k]: v };
@@ -21,7 +26,7 @@ export function ClosingForm({ date, expected }: { date: string; expected: number
     setCounted(Object.values(next).some((x) => x !== "") ? String(rupees(notes.reduce((s, [n]) => s + n * 100 * (Number(next[n]) || 0), 0) + paise(next.coins))) : "");
   };
   return (
-    <form noValidate onSubmit={(e) => { e.preventDefault(); void save({ date, counted_cash: counted, expected_cash: expected, explanation: why }, { success: "Day closed" }); }} className="space-y-4 text-ink">
+    <form noValidate onSubmit={(e) => { e.preventDefault(); void save({ date, counted_cash: counted, expected_cash: expected, explanation: why }, { success: "Day closed", then: () => { draft.forget(); router.refresh(); } }); }} className="space-y-4 text-ink">
       {byNote ? (
         <div className="grid grid-cols-2 gap-2">
           {notes.map(([n, color]) => { const v = byNote[n] ?? "", many = Number(v) || 0; return (

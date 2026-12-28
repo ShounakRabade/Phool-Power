@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { ChevronRight, ClipboardCheck, Flower2, HandCoins, ReceiptIndianRupee, ShoppingBasket, Sprout, Truck, type LucideIcon } from "lucide-react";
+import { BookOpen, ChevronRight, ClipboardCheck, Flower2, HandCoins, ReceiptIndianRupee, ShoppingBasket, Sprout, Trash2, Truck, Zap, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { AtCounter } from "@/components/at-counter";
 import { DailyBars } from "@/components/bars";
@@ -28,10 +28,13 @@ export default async function Today() {
       <div className="mt-4 space-y-4">
         {till.closed && <Notice tone="info" action={till.boss ? <Link href="/days" className={button("quiet")}>Shop days</Link> : undefined}><strong>The shop is closed today.</strong> {till.closed !== "Closed today" && `${till.closed}. `}You can still log a sale.</Notice>}
         <AtCounter till={till} />
+        <nav aria-label="Log something" className="grid grid-cols-4 gap-2">
+          {(till.boss ? [["/trips/new", ShoppingBasket, "Bought stock"], ["/expenses?add", ReceiptIndianRupee, "Paid a bill"], ["/inventory", Trash2, "Threw flowers"], ["/closing", ClipboardCheck, "Count cash"]] as const : [["/sales/new?quick", Zap, "Quick sale"], ["/sales/open", HandCoins, "Collect money"], ["/inventory", Trash2, "Threw flowers"], ["/guide", BookOpen, "Guide"]] as const).map(([href, Icon, label]) => <Link key={href} href={href} className="press panel flex min-h-20 flex-col items-center justify-center gap-1.5 px-1 py-2.5 text-center text-[0.8125rem] font-semibold leading-tight hover:border-field"><Icon className="size-6 text-rani" strokeWidth={1.75} aria-hidden="true" />{label}</Link>)}
+        </nav>
         {setup && <SetupProgress status={setup} />}
       </div>
       <div className={clsx("mt-8 grid gap-x-10 gap-y-8 *:min-w-0", books && "lg:grid-cols-[1.15fr_1fr]")}>
-        <Section title={tasks.length ? "Needs doing" : "All done"} className="mt-0">
+        <Section title={tasks.length ? "Needs doing" : "All done"} className="mt-0" action={till.boss ? <Link href="/log" className={button("link")}>See the day log</Link> : undefined}>
           {tasks.length ? (
             <ul className="panel divide-y divide-line px-2">
               {tasks.map((x) => (
