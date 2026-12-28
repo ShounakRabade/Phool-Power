@@ -28,5 +28,5 @@ export function presets(opened: string): (Range & { label: string })[] {
 export function describeRange(r: Range, opened: string): string {
   const start = r.from < opened ? opened : r.from;
   const text = start === r.to ? longDate(start) : `${longDate(start)} to ${longDate(r.to)}`;
-  return r.from < opened && r.to >= opened ? `${text}. The shop opened on ${longDate(opened)}, so earlier days are not included.` : text;
+  return r.from < opened && r.to >= opened ? `${text}. The shop opened on ${longDate(opened)}, so earlier days are not included` : text;
 }

@@ -297,6 +297,7 @@ language plpgsql security definer set search_path = '' as $$
 declare v_new date := (p->>'date')::date; v_first date;
 begin
   perform private.actor(); perform private.reason(p->>'reason');
+  perform pg_advisory_xact_lock(4122026);
   if v_new is null or v_new > private.today() then perform private.fail('The opening date cannot be in the future'); end if;
   select min(d) into v_first from (
     select min(txn_date) d from public.journal_entries union all select min(sale_date) from public.sales

@@ -309,7 +309,7 @@ begin
   -- lock everything in a fixed order, then report every shortage at once
   perform 1 from public.inventory_items where id in (
     select m.item_id from public.sale_item_materials m join public.sale_items li on li.id = m.sale_item_id where li.sale_id = v_id) order by id for update;
-  select string_agg(i.name || ' needs ' || private.show_qty(x.q) || ', ' || private.show_qty(private.usable(i.id, v_date)) || ' ' || i.stock_unit || ' usable', '; ' order by i.name)
+  select string_agg(i.name || ': ' || private.show_qty(x.q) || ' needed, ' || private.show_qty(private.usable(i.id, v_date)) || ' usable', '; ' order by i.name)
     into v_short
     from (select m.item_id, sum(m.quantity) q from public.sale_item_materials m join public.sale_items li on li.id = m.sale_item_id where li.sale_id = v_id group by 1) x
     join public.inventory_items i on i.id = x.item_id

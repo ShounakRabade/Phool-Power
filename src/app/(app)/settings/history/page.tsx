@@ -21,7 +21,7 @@ export default async function History({ searchParams }: { searchParams: Promise<
   return (
     <>
       <PageHeader title="History" back={{ href: "/settings", label: "Settings" }} note="A permanent record. Nobody can edit or delete it, including both partners."><Link className={button("quiet")} href={changes ? "/settings/history" : "/settings/history?show=changes"}>{changes ? "Show everything" : "Only changes"}</Link></PageHeader>
-      <Rows empty={<Empty title="Nothing recorded yet" />} rows={rows.map((r) => ({ key: String(r.id), href: r.row_id ? where[r.table_name]?.(r.row_id) : undefined, title: describeChange(r), meta: `${r.partner?.full_name}, ${dateTime(r.at)}${r.reason && r.action !== "insert" ? `. Reason: ${r.reason}` : ""}` }))} />
+      <Rows empty={<Empty title="Nothing recorded yet" />} rows={rows.flatMap((r) => { const title = describeChange(r); return title ? [{ key: String(r.id), href: r.row_id ? where[r.table_name]?.(r.row_id) : undefined, title, meta: `${r.partner?.full_name}, ${dateTime(r.at)}${r.reason && r.action !== "insert" ? `. Reason: ${r.reason}` : ""}` }] : []; })} />
       {rows.length === 60 && <p className="mt-5 text-right"><Link className={button("quiet")} href={`/settings/history?${changes ? "show=changes&" : ""}before=${rows.at(-1)!.id}`}>Older</Link></p>}
     </>
   );

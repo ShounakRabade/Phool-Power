@@ -64,7 +64,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
         </section>
 
         <section className="rounded-lg bg-petal p-6 md:p-8" aria-labelledby="flowers">
-          <div className="flex items-baseline justify-between gap-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4">
             <h2 id="flowers" className="text-xl">Flowers to watch</h2>
             <Link href="/inventory/freshness" className={button("link", "text-sm")}>Freshness check</Link>
           </div>
@@ -97,8 +97,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ f
 
       <Section title="How the shop is doing" id="performance">
         <RangePicker range={range} opened={d.commencement} path="/" />
-        <p className="mb-4 text-soft">{describeRange(range, d.commencement)}</p>
-        <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[1fr_1.3fr]">
+        <p className="mb-4 text-soft">{describeRange(range, d.commencement)}.</p>
+        <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[1fr_1.3fr] *:min-w-0">
           <Figures items={[
             { label: "Revenue", value: money(d.period.revenue), href: `/reports/sales_daily?from=${range.from}&to=${range.to}`, note: `${d.period_orders} ${d.period_orders === 1 ? "sale" : "sales"}` },
             { label: "Cost of flowers and materials sold", value: money(-d.period.cogs) },

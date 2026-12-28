@@ -129,7 +129,7 @@ describe("sales", () => {
   it("refuses to oversell, names every shortage across lines, and leaves nothing behind", async () => {
     const { rose, wrap, small } = await shop();
     await fails(() => sale([{ kind: "bouquet", size_id: small, quantity: 8, unit_price: 300 }, { kind: "bouquet", size_id: small, quantity: 13, unit_price: 300 }], { payments: [{ amount: 6300, cash_account_id: cash.cash }] }),
-      /Kraft paper needs 21, 10 sheet usable; Red rose needs 105, 100 stem usable/);
+      /Kraft paper: 21 needed, 10 usable; Red rose: 105 needed, 100 usable/);
     expect((await stock(rose)).on_hand).toBe(100);
     expect((await stock(wrap)).on_hand).toBe(10);
     expect(await one("select count(*) n from sales")).toEqual({ n: 0 });
@@ -232,8 +232,8 @@ describe("expiry, FEFO and wastage", () => {
     await buy(lily, 10, 10, { expiry_date: day(2) });
     await buy(lily, 10, 10, { expiry_date: day(20), purchase_date: day(8) });
     const line = [{ kind: "custom", quantity: 1, unit_price: 50, materials: [{ item_id: lily, quantity: 11 }] }];
-    await fails(() => sale(line, { sale_date: day(5) }), /needs 11, 0 stem usable/);
-    await fails(() => sale(line, { sale_date: day(9) }), /needs 11, 10 stem usable/);
+    await fails(() => sale(line, { sale_date: day(5) }), /11 needed, 0 usable/);
+    await fails(() => sale(line, { sale_date: day(9) }), /11 needed, 10 usable/);
   });
 
   it("requires a freshness period for flowers", async () => {

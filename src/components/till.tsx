@@ -118,7 +118,7 @@ export function Till({ sizes, items, customers: initialCustomers, accounts, phot
             {["", ...categories].map((c) => <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)} className={clsx("min-h-10 shrink-0 rounded-md px-3 font-semibold", category === c ? "bg-forest text-ivory" : "text-soft hover:bg-leaf")}>{c || "Everything"}</button>)}
           </div>
         )}
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
           {shown.map((group) => {
             const p = group[0];
             return (

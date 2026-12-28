@@ -21,7 +21,7 @@ export default async function ReportPage({ params, searchParams }: { params: Pro
   const shown = rows.slice(0, 1000);
   return (
     <>
-      <PageHeader title={def.title} back={{ href: "/reports", label: "Reports" }} note={def.undated ? `${def.about}, ${longDate(today())}.` : describeRange(range, info.commencement_date)}>
+      <PageHeader title={def.title} back={{ href: "/reports", label: "Reports" }} note={def.undated ? `${def.about}, ${longDate(today())}.` : `${describeRange(range, info.commencement_date)}.`}>
         {rows.length > 0 && <a className={button("quiet")} href={`/reports/${name}/csv?from=${range.from}&to=${range.to}`} download>Download CSV</a>}
       </PageHeader>
       {!def.undated && <RangePicker range={range} opened={info.commencement_date} path={`/reports/${name}`} />}

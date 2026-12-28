@@ -24,7 +24,7 @@ export function DailyBars({ data }: { data: { date: string; revenue: number }[] 
   const active = at === null ? null : data[at];
   return (
     <div ref={box} className="relative">
-      <svg width={width} height={height} role="img" aria-label={`Revenue per day from ${shortDate(data[0]?.date)} to ${shortDate(data.at(-1)?.date)}, ${money(total)} in total`} onPointerLeave={() => setAt(null)}>
+      <svg className="block overflow-visible" width={width} height={height} role="img" aria-label={`Revenue per day from ${shortDate(data[0]?.date)} to ${shortDate(data.at(-1)?.date)}, ${money(total)} in total`} onPointerLeave={() => setAt(null)}>
         {y.ticks(3).map((t) => (
           <g key={t}>
             <line x1={left} x2={width} y1={y(t)} y2={y(t)} stroke="var(--color-line)" />
@@ -38,7 +38,7 @@ export function DailyBars({ data }: { data: { date: string; revenue: number }[] 
             <g key={d.date} onPointerEnter={() => setAt(i)} onPointerDown={() => setAt(i)}>
               <rect x={x(i)! - (x.step() - x.bandwidth()) / 2} y={0} width={x.step()} height={height - bottom} fill="transparent" />
               {h > 0 && <path d={`M${cx - bar / 2} ${y(0)}V${y(0) - h + Math.min(4, h)}q0 ${-Math.min(4, h)} ${Math.min(4, bar / 2)} ${-Math.min(4, h)}h${bar - 2 * Math.min(4, bar / 2)}q${Math.min(4, bar / 2)} 0 ${Math.min(4, bar / 2)} ${Math.min(4, h)}V${y(0)}Z`} transform={d.revenue < 0 ? `rotate(180 ${cx} ${y(0)})` : undefined} fill={i === at ? "var(--color-forest)" : "var(--color-green)"} />}
-              {i % every === 0 && <text x={cx} y={height - 6} textAnchor="middle" fontSize="12" fill="var(--color-soft)">{shortDate(d.date)}</text>}
+              {i % every === 0 && <text x={Math.min(cx, width - 18)} y={height - 6} textAnchor="middle" fontSize="12" fill="var(--color-soft)">{shortDate(d.date)}</text>}
             </g>
           );
         })}

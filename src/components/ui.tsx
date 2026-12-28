@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import { twMerge } from "tailwind-merge";
 import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -6,17 +7,17 @@ import { Bloom } from "@/components/brand";
 
 type Tone = "primary" | "marigold" | "quiet" | "danger" | "link";
 export const button = (tone: Tone = "primary", className?: string) =>
-  clsx(
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-md px-4 text-[0.9375rem] font-semibold transition-colors disabled:opacity-55",
+  twMerge(clsx(
+    "inline-flex min-h-11 whitespace-nowrap items-center justify-center gap-2 rounded-md px-4 text-[0.9375rem] font-semibold transition-colors disabled:opacity-55",
     {
       "bg-green text-white hover:bg-green-deep": tone === "primary",
       "bg-marigold text-forest hover:bg-[#dfa638]": tone === "marigold",
       "border border-field/60 bg-paper text-forest hover:bg-leaf": tone === "quiet",
       "border border-burgundy/40 bg-paper text-burgundy hover:bg-petal": tone === "danger",
-      "min-h-0 px-0 text-green underline decoration-sage underline-offset-4 hover:decoration-green": tone === "link",
+      "min-h-8 px-0 text-green underline decoration-sage underline-offset-4 hover:decoration-green": tone === "link",
     },
     className,
-  );
+  ));
 
 export function PageHeader({ title, children, back, note }: { title: ReactNode; children?: ReactNode; back?: { href: string; label: string }; note?: ReactNode }) {
   return (
@@ -33,7 +34,7 @@ export function PageHeader({ title, children, back, note }: { title: ReactNode; 
 
 export function Section({ title, action, children, className, id }: { title: ReactNode; action?: ReactNode; children: ReactNode; className?: string; id?: string }) {
   return (
-    <section className={clsx("mt-10 first:mt-0", className)} id={id}>
+    <section className={twMerge("mt-10 first:mt-0", className)} id={id}>
       <div className="mb-2 flex items-baseline justify-between gap-4">
         <h2 className="text-[1.375rem]">{title}</h2>
         {action && <div className="no-print text-sm">{action}</div>}
@@ -67,8 +68,9 @@ export function Rows({ rows, empty }: { rows: Row[]; empty?: ReactNode }) {
       {rows.map((r) => {
         const body = (
           <>
-            {r.lead && <span className="shrink-0">{r.lead}</span>}
+            {r.lead && <span className="shrink-0 max-sm:hidden">{r.lead}</span>}
             <span className="min-w-0 flex-1">
+              {r.lead && <span className="mb-0.5 block sm:hidden">{r.lead}</span>}
               <span className="block font-semibold [overflow-wrap:anywhere]">{r.title}</span>
               {r.meta && <span className="block text-sm text-soft [overflow-wrap:anywhere]">{r.meta}</span>}
             </span>
@@ -123,7 +125,7 @@ export function Notice({ tone = "warn", children, action }: { tone?: "warn" | "b
 /** Label and figure pairs, set like a bill rather than a wall of tiles. */
 export function Figures({ items, className }: { items: { label: ReactNode; value: ReactNode; strong?: boolean; href?: string; note?: ReactNode }[]; className?: string }) {
   return (
-    <dl className={clsx("divide-y divide-line border-y border-line", className)}>
+    <dl className={twMerge("divide-y divide-line border-y border-line", className)}>
       {items.map((i, n) => (
         <div key={n} className={clsx("flex items-baseline justify-between gap-4 py-2.5", i.strong && "font-bold")}>
           <dt className={i.strong ? undefined : "text-soft"}>

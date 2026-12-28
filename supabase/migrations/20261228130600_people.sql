@@ -141,6 +141,7 @@ create function public.mark_attendance(p jsonb) returns int
 language plpgsql security definer set search_path = '' as $$
 declare v_actor uuid := private.actor(); v_date date := (p->>'date')::date; r jsonb; e public.employees; n int := 0; old public.employee_attendance;
 begin
+  perform pg_advisory_xact_lock(4122026);
   perform private.check_date(v_date);
   for r in select * from jsonb_array_elements(p->'rows') loop
     select * into e from public.employees where id = (r->>'employee_id')::uuid;

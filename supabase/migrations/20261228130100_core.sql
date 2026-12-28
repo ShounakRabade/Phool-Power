@@ -164,6 +164,9 @@ declare v_id uuid; r private.requests;
 begin
   v_id := nullif(p->>'request_id', '')::uuid;
   if v_id is null then perform private.fail('Missing request id. Reload the page and try again.'); end if;
+  -- One writer at a time. Two people share this shop, each write takes milliseconds, and queueing
+  -- rules out deadlocks, overselling and a day being closed in the middle of a sale.
+  perform pg_advisory_xact_lock(4122026);
   insert into private.requests (id, operation, partner_id) values (v_id, p_operation, p_actor)
     on conflict (id) do nothing;
   if found then return null; end if;

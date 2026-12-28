@@ -15,9 +15,9 @@ export function RangePicker({ range, opened, path, keep = {} }: { range: Range; 
       </div>
       <form action={path} className="mt-2 flex max-w-md items-end gap-2" key={`${range.from}${range.to}`}>
         {Object.entries(keep).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
-        <label className="min-w-0 flex-1 text-sm font-semibold">From<input type="date" name="from" defaultValue={range.from} className="control mt-1 font-normal" /></label>
-        <label className="min-w-0 flex-1 text-sm font-semibold">To<input type="date" name="to" defaultValue={range.to} className="control mt-1 font-normal" /></label>
-        <button className={button("quiet")}>Show</button>
+        <label className="min-w-0 flex-1 text-sm font-semibold">From<input type="date" name="from" defaultValue={range.from} className="control mt-1 px-2 font-normal" /></label>
+        <label className="min-w-0 flex-1 text-sm font-semibold">To<input type="date" name="to" defaultValue={range.to} className="control mt-1 px-2 font-normal" /></label>
+        <button className={button("quiet", "px-3")}>Show</button>
       </form>
     </div>
   );

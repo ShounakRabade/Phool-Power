@@ -25,7 +25,7 @@ export default async function SupplierPage({ params }: { params: Promise<{ id: s
       </PageHeader>
       <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[1.4fr_1fr]">
         <Section title="Purchases"><Rows empty={<Empty title="Nothing bought from them yet" />} rows={list.map((p) => ({ key: p.id, href: `/purchases/${p.id}`, title: p.purchase_no, meta: shortDate(p.purchase_date), value: money(p.total), faded: p.status !== "active", sub: p.status !== "active" ? <PaymentTag status="" cancelled /> : p.payment_status === "paid" ? undefined : `${money(p.total - p.amount_paid)} owed` }))} /></Section>
-        <Section title="Summary"><Figures items={[{ label: "You owe", value: money(s.owed), strong: true }, { label: "Bought in total", value: money(s.total_purchased) }, { label: "Purchases", value: s.purchases }]} />{s.address && <p className="mt-3 whitespace-pre-line">{s.address}</p>}{s.notes && <p className="mt-3 whitespace-pre-line text-soft">{s.notes}</p>}</Section>
+        <Section className="mt-0" title="Summary"><Figures items={[{ label: "You owe", value: money(s.owed), strong: true }, { label: "Bought in total", value: money(s.total_purchased) }, { label: "Purchases", value: s.purchases }]} />{s.address && <p className="mt-3 whitespace-pre-line">{s.address}</p>}{s.notes && <p className="mt-3 whitespace-pre-line text-soft">{s.notes}</p>}</Section>
       </div>
     </>
   );
