@@ -15,6 +15,9 @@ export function withUnit(value: number | string | null | undefined, unit: string
   return `${qty(value)} ${Number(value) === 1 ? unit : (units[unit] ?? unit)}`;
 }
 
+/** What to call someone in a sentence or on a button: the whole name when it is short, as nicknames are, or else the first word. */
+export const called = (name: string | null | undefined) => { const n = (name ?? "").trim(); return n.length <= 12 ? n : n.split(" ")[0]; };
+
 // ---- dates are plain YYYY-MM-DD strings in shop time (Asia/Kolkata), never Date objects with a zone
 export const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 export function addDays(date: string, n: number): string {

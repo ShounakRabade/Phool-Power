@@ -4,7 +4,7 @@ import { FormButton, type FieldSpec } from "@/components/form";
 import { button, Empty, Figures, Notice, PageHeader, Rows, Section, Tag } from "@/components/ui";
 import { accounts, must, partners, settings, shop } from "@/lib/data";
 import { accountOptions, dateField, reasonField } from "@/lib/fields";
-import { addDays, dayOf, longDate, money, shortDate, today } from "@/lib/format";
+import { addDays, called, dayOf, longDate, money, shortDate, today } from "@/lib/format";
 import type { PartnerSummary, Pnl } from "@/lib/types";
 
 export const metadata = { title: "Partners" };
@@ -54,7 +54,7 @@ export default async function Partners() {
         <Section title="Entries" action={<Link className={button("link")} href="/reports/partner_ledger">Full ledger</Link>}>
           <Rows empty={<Empty title="Nothing recorded yet">Start with the capital each of you put in.</Empty>} rows={txns.map((x) => ({
             key: x.id, faded: x.status !== "active", title: <span className="flex flex-wrap gap-2">{kinds[x.kind]}{x.status !== "active" && <Tag tone="bad">Reversed</Tag>}</span>, value: money(x.amount),
-            meta: `${x.partner.full_name}, ${shortDate(x.txn_date)}${x.account ? `, ${x.account.name}` : ""}. By ${x.by.full_name.split(" ")[0]}${dayOf(x.entered_at) !== x.txn_date ? `, entered ${shortDate(dayOf(x.entered_at))}` : ""}.${x.notes ? ` ${x.notes}.` : ""}${x.reversal_reason ? ` Reversed: ${x.reversal_reason}.` : ""}`,
+            meta: `${x.partner.full_name}, ${shortDate(x.txn_date)}${x.account ? `, ${x.account.name}` : ""}. By ${called(x.by.full_name)}${dayOf(x.entered_at) !== x.txn_date ? `, entered ${shortDate(dayOf(x.entered_at))}` : ""}.${x.notes ? ` ${x.notes}.` : ""}${x.reversal_reason ? ` Reversed: ${x.reversal_reason}.` : ""}`,
             action: x.status === "active" && x.kind !== "profit_allocation" ? <FormButton tone="quiet" className="px-3 text-sm" label="Undo" title="Reverse this entry" op="reverse_partner_transaction" submit="Reverse entry" success="Entry reversed" extra={{ transaction_id: x.id }} initial={{ date: t }} fields={[reasonField, dateField("date", "Date", x.txn_date, t)]} /> : undefined,
           }))} />
         </Section>

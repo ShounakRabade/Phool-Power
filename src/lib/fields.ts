@@ -1,4 +1,5 @@
 import type { FieldSpec, Option } from "@/components/form";
+import { called } from "@/lib/format";
 import type { AccountOption, PartnerOption } from "@/lib/types";
 
 // Field definitions shared by several pages, so the same question is always asked the same way.
@@ -9,7 +10,7 @@ export const paidFromField = (a: AccountOption[], p: PartnerOption[], o: { unpai
   hint: "If a partner used their own money, choose their name. The shop will owe it back to them.",
   options: [
     ...a.filter((x) => x.is_active).map((x) => ({ value: `cash:${x.id}`, label: `Shop ${x.kind === "cash" ? "cash" : x.name}` })),
-    ...p.map((x) => ({ value: `partner:${x.id}`, label: `${x.full_name.split(" ")[0]}'s own money` })),
+    ...p.map((x) => ({ value: `partner:${x.id}`, label: `${called(x.full_name)}'s own money` })),
     ...(o.unpaid ? [{ value: "unpaid:", label: o.unpaid }] : []),
   ],
 });

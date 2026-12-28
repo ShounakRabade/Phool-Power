@@ -203,6 +203,9 @@ export function FloraSprite() {
 }
 export const tintVars = (t: Tint) => { const [d, b, l, g] = tints[t].tones; return { "--d": d, "--b": b, "--l": l, "--g": g } as CSSProperties; };
 
+/** The same flower inside a larger drawing. */
+export const Bloom = ({ look, tint }: { look: Look; tint: Tint }) => <g style={tintVars(tint)}><use href={`#f-${look}`} /></g>;
+
 export function Head({ look, tint, droop, className, style }: { look: Look; tint: Tint; droop?: boolean; className?: string; style?: CSSProperties }) {
   return (
     <svg viewBox="-52 -52 104 104" className={className} style={{ ...tintVars(tint), ...(droop ? { filter: "saturate(.45) brightness(.86)" } : {}), ...style }} aria-hidden="true">

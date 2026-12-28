@@ -102,6 +102,24 @@
 @keyframes nod { 30% { transform: rotate(-3.5deg); } 65% { transform: rotate(2.5deg); } }
 .nod { transform-origin: 50% 90%; animation: nod 420ms var(--ease-out); }
 
+/* petals thrown by a tap: drawn above everything, never in the way */
+.petals { position: fixed; inset: 0; z-index: 90; overflow: hidden; pointer-events: none; }
+.petals i { position: absolute; border-radius: 82% 12% 78% 18%; will-change: transform, opacity; }
+.dial-hand { transition: transform 260ms var(--ease-out); }
+
+/* Today: the sky over the shop follows the hour. Every pair keeps its text above 4.5:1. */
+.sky { background: linear-gradient(var(--sky-1), var(--sky-2)); color: var(--sky-ink); transition: background 600ms; }
+.sky-morning { --sky-1: #cfe7f3; --sky-2: #fdeadb; --sky-ink: #25151d; --sky-soft: #5c4a53; --track: #ffffffb8; }
+.sky-noon { --sky-1: #bcdff1; --sky-2: #fff3dc; --sky-ink: #25151d; --sky-soft: #54444c; --track: #ffffffc4; }
+.sky-evening { --sky-1: #f9c98b; --sky-2: #f8d3cb; --sky-ink: #25151d; --sky-soft: #5a3a42; --track: #ffffffa6; }
+.sky-night { --sky-1: #22112c; --sky-2: #4a1f3a; --sky-ink: #ffffff; --sky-soft: #e9cdd8; --track: #ffffff2e; }
+.toran { transform-origin: 50% 0; animation: settle 1400ms var(--ease-out); }
+@keyframes settle { 0% { transform: rotate(1.6deg) scaleY(0.86); } 35% { transform: rotate(-1deg) scaleY(1.05); } 65% { transform: rotate(0.5deg) scaleY(0.98); } }
+.shutter { background: repeating-linear-gradient(#6d3550 0 3px, #5c2c41 3px 19px, #42192b 19px 22px); transition: transform 900ms cubic-bezier(0.65, 0, 0.25, 1); }
+.shutter-up { transform: translateY(-102%); }
+@keyframes unfold { from { opacity: 0; transform: translateY(-6px); } }
+.unfold { animation: unfold 220ms var(--ease-out); }
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }

@@ -7,7 +7,7 @@ import { useState } from "react";
 import { Bouquet } from "@/components/bouquet";
 import { NumberInput, Sheet, useSave } from "@/components/form";
 import { button } from "@/components/ui";
-import { longDate, money, qty, shortDate, withUnit } from "@/lib/format";
+import { called, longDate, money, qty, shortDate, withUnit } from "@/lib/format";
 import type { Counter, SaleCard } from "@/lib/types";
 
 export const clock = (iso: string | null) => (iso ? new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" }).format(new Date(iso)) : "");
@@ -16,7 +16,7 @@ type Till = Pick<Counter, "me" | "boss" | "today" | "accounts">;
 
 /** Everything about one sale, and the few things anyone may need to do to it. */
 export function SaleSheet({ sale, till, close }: { sale: SaleCard | null; till: Till; close: () => void }) {
-  return <Sheet open={Boolean(sale)} onOpenChange={(o) => !o && close()} title={sale ? money(sale.total) : ""} description={sale ? `${sale.sale_no}, ${sale.date === till.today ? clock(sale.sold_at) || "today" : longDate(sale.date)}, by ${sale.by.split(" ")[0]}` : undefined}>{sale && <Body key={sale.id} sale={sale} till={till} close={close} />}</Sheet>;
+  return <Sheet open={Boolean(sale)} onOpenChange={(o) => !o && close()} title={sale ? money(sale.total) : ""} description={sale ? `${sale.sale_no}, ${sale.date === till.today ? clock(sale.sold_at) || "today" : longDate(sale.date)}, by ${called(sale.by)}` : undefined}>{sale && <Body key={sale.id} sale={sale} till={till} close={close} />}</Sheet>;
 }
 
 function Body({ sale, till, close }: { sale: SaleCard; till: Till; close: () => void }) {

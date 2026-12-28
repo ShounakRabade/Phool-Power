@@ -1,18 +1,19 @@
 import clsx from "clsx";
-import { ArrowLeftRight, Banknote, ClipboardCheck, Clock, HandCoins, Landmark, ReceiptIndianRupee, Scale, ShoppingBasket, Sprout, Trash2, Truck, Users, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, Banknote, ClipboardCheck, Clock, Coffee, HandCoins, Landmark, ReceiptIndianRupee, Scale, ShoppingBasket, Sprout, Trash2, Truck, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { DayPicker } from "@/components/day-picker";
 import { button, Figures, Notice, PageHeader, Rows, Section, Tabs, Tag, type Row } from "@/components/ui";
 import { must, settings, shop } from "@/lib/data";
 import { wastageReasons } from "@/lib/fields";
-import { addDays, dayOf, expiryText, daysBetween, money, qty, shortDate, today, withUnit } from "@/lib/format";
-import type { DaySummary } from "@/lib/types";
+import { addDays, called, dayOf, daysBetween, expiryText, money, qty, shortDate, today, withUnit } from "@/lib/format";
+import { breakNames, lasting } from "@/lib/clock";
+import type { BreakKind, DaySummary } from "@/lib/types";
 
 export const metadata = { title: "Day log" };
 type Who = { full_name: string } | null;
 type Kind = "sales" | "stock" | "money" | "shop";
 type Entry = { key: string; kind: Kind; at: string | null; entered: string; icon: LucideIcon; title: string; note?: string; value?: string; href?: string; off?: boolean; flag?: string };
-const first = (w: Who | undefined) => w?.full_name.split(" ")[0] ?? "";
+const first = (w: Who | undefined) => called(w?.full_name);
 const clock = (iso: string) => new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 
 /** Everything written down for one day, in the order it happened. Reads the same records every other page does. */
@@ -34,16 +35,17 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ da
     must<{ id: string; kind: string; amount: number; status: string; entered_at: string; partner: Who; by: Who }[]>(db.from("partner_transactions").select("id, kind, amount, status, entered_at, partner:partners!partner_id(full_name), by:members!entered_by(full_name)").eq("txn_date", date).neq("kind", "profit_allocation")),
     must<{ id: string; amount: number; entered_at: string; by: Who; from: { name: string }; to: { name: string } }[]>(db.from("cash_transfers").select("id, amount, entered_at, by:members!entered_by(full_name), from:cash_accounts!from_account_id(name), to:cash_accounts!to_account_id(name)").eq("transfer_date", date)),
     must<{ id: number; amount: number; description: string; entered_at: string }[]>(db.from("cash_movements").select("id, amount, description, entered_at").eq("txn_date", date).in("source_table", ["salary_payments", "employee_advances"])),
-    must<{ id: string; started_at: string; ended_at: string | null; who: Who }[]>(db.from("shifts").select("id, started_at, ended_at, who:members!member_id(full_name)").gte("started_at", from).lt("started_at", to)),
+    must<{ id: string; started_at: string; ended_at: string | null; who: Who; breaks: { id: string; kind: BreakKind; started_at: string; ended_at: string | null }[] }[]>(db.from("shifts").select("id, started_at, ended_at, breaks:shift_breaks(id, kind, started_at, ended_at), who:members!member_id(full_name)").gte("started_at", from).lt("started_at", to)),
     must<{ id: string; status: string; counted_cash: number; difference: number; closed_at: string; closer: Who }[]>(db.from("daily_closings").select("id, status, counted_cash, difference, closed_at, closer:members!closed_by(full_name)").eq("business_date", date)),
   ]);
   const gone = (s: string) => s !== "active", off = (s: string) => (gone(s) ? "Cancelled" : undefined);
+  const start = shifts.reduce((a, s) => (a && a < s.started_at ? a : s.started_at), ""), end = shifts.every((s) => s.ended_at) ? shifts.reduce((a, s) => (s.ended_at! > a ? s.ended_at! : a), "") : ""; // the day opens with the first person in and closes with the last one out
   const kinds: Record<string, string> = { initial_capital: "put in starting capital", additional_capital: "put money in", withdrawal: "took capital out", reimbursement: "was paid back", profit_distribution: "was paid their profit" };
   const all: Entry[] = [
     ...sales.map((s): Entry => { const l = s.items[0], n = s.items.reduce((a, x) => a + x.quantity, 0), owed = s.total - s.amount_paid, by = first(s.server ?? s.by); return { key: s.id, kind: "sales", at: s.sold_at ?? s.entered_at, entered: s.entered_at, icon: ReceiptIndianRupee, title: !l || l.kind === "quick" ? "Quick sale" : `${l.product_name}${n > 1 ? `, ${qty(n)} in all` : ""}`, value: money(s.total), href: `/sales/${s.id}`, off: gone(s.status),
       note: [[...new Set(s.payments.filter((p) => !p.is_reversed).map((p) => p.account.name))].join(" and "), by && `by ${by}`].filter(Boolean).join(", "), flag: gone(s.status) ? "Cancelled" : owed > 0 ? `${money(owed)} owed${s.owed_by ? ` by ${s.owed_by}` : ""}` : s.needs_flowers ? "Needs flowers" : undefined }; }),
     ...later.map((p): Entry => ({ key: p.id, kind: "money", at: p.entered_at, entered: p.entered_at, icon: HandCoins, title: `Collected from ${p.sale.owed_by ?? p.sale.sale_no}`, note: `${p.account.name}, for ${shortDate(p.sale.sale_date)}, by ${first(p.by)}`, value: money(p.amount), href: `/sales/${p.sale.id}` })),
-    ...trips.map((x): Entry => ({ key: x.id, kind: "stock", at: x.entered_at, entered: x.entered_at, icon: ShoppingBasket, title: `Market trip, ${x.place}`, note: `${x.went.split(" ")[0]} went. ${money(x.goods)} of stock${x.travel ? `, ${money(x.travel)} travel` : ""}`, value: money(-(x.goods + x.travel)), href: `/trips/${x.id}`, off: gone(x.status), flag: off(x.status) })),
+    ...trips.map((x): Entry => ({ key: x.id, kind: "stock", at: x.entered_at, entered: x.entered_at, icon: ShoppingBasket, title: `Market trip, ${x.place}`, note: `${called(x.went)} went. ${money(x.goods)} of stock${x.travel ? `, ${money(x.travel)} travel` : ""}`, value: money(-(x.goods + x.travel)), href: `/trips/${x.id}`, off: gone(x.status), flag: off(x.status) })),
     ...purchases.map((p): Entry => ({ key: p.id, kind: "stock", at: p.entered_at, entered: p.entered_at, icon: Truck, title: `Stock from ${p.supplier?.name ?? "a supplier"}`, note: `${[...new Set(p.items.map((i) => i.item.name))].slice(0, 3).join(", ")}. By ${first(p.by)}`, value: money(-p.total), href: `/purchases/${p.id}`, off: gone(p.status), flag: off(p.status) ?? (p.total > p.amount_paid ? `${money(p.total - p.amount_paid)} unpaid` : undefined) })),
     ...paid.map((p): Entry => ({ key: p.id, kind: "money", at: p.entered_at, entered: p.entered_at, icon: Banknote, title: `Paid ${p.purchase.supplier?.name ?? "a supplier"}`, note: `For ${p.purchase.purchase_no}, by ${first(p.by)}`, value: money(-p.amount), href: `/purchases/${p.purchase.id}` })),
     ...expenses.map((e): Entry => ({ key: e.id, kind: "money", at: e.entered_at, entered: e.entered_at, icon: Banknote, title: e.description, note: `${e.account?.name ?? (e.partner ? `${first(e.partner)}'s own money` : "Not paid yet")}, by ${first(e.by)}`, value: money(-e.amount), href: `/expenses?from=${date}&to=${date}`, off: gone(e.status), flag: off(e.status) ?? (e.payment_status === "unpaid" ? "Unpaid" : undefined) })),
@@ -53,7 +55,8 @@ export default async function Log({ searchParams }: { searchParams: Promise<{ da
     ...partner.map((p): Entry => ({ key: p.id, kind: "money", at: p.entered_at, entered: p.entered_at, icon: Landmark, title: `${first(p.partner)} ${kinds[p.kind] ?? p.kind}`, note: `By ${first(p.by)}`, value: money(/capital$/.test(p.kind) ? p.amount : -p.amount), href: "/partners", off: gone(p.status), flag: gone(p.status) ? "Reversed" : undefined })),
     ...moves.map((m): Entry => ({ key: m.id, kind: "money", at: m.entered_at, entered: m.entered_at, icon: ArrowLeftRight, title: `${m.from.name} to ${m.to.name}`, note: `Money moved, by ${first(m.by)}`, value: money(m.amount), href: "/settings/accounts" })),
     ...wages.map((w): Entry => ({ key: `w${w.id}`, kind: "money", at: w.entered_at, entered: w.entered_at, icon: Users, title: w.description, value: money(w.amount), href: "/payroll" })),
-    ...shifts.flatMap((s): Entry[] => [{ key: `${s.id}a`, kind: "shop", at: s.started_at, entered: s.started_at, icon: Clock, title: `${first(s.who)} took the counter` }, ...(s.ended_at ? [{ key: `${s.id}b`, kind: "shop" as const, at: s.ended_at, entered: s.ended_at, icon: Clock, title: `${first(s.who)} left the counter` }] : [])]),
+    ...shifts.flatMap((s): Entry[] => [{ key: `${s.id}a`, kind: "shop", at: s.started_at, entered: s.started_at, icon: Clock, title: s.started_at === start ? `${first(s.who)} opened the shop` : `${first(s.who)} took the counter`, href: `/days?day=${date}` }, ...(s.ended_at ? [{ key: `${s.id}b`, kind: "shop" as const, at: s.ended_at, entered: s.ended_at, icon: Clock, title: s.ended_at === end ? `${first(s.who)} closed the shop` : `${first(s.who)} left the counter`, href: `/days?day=${date}` }] : []),
+      ...s.breaks.map((b): Entry => ({ key: b.id, kind: "shop", at: b.started_at, entered: b.started_at, icon: Coffee, title: `${first(s.who)}: ${breakNames[b.kind].toLowerCase()}${b.kind === "other" ? " for a bit" : " break"}`, note: b.ended_at ? lasting((Date.parse(b.ended_at) - Date.parse(b.started_at)) / 60_000) : "Not back yet", href: `/days?day=${date}` }))]),
     ...closings.map((c): Entry => ({ key: c.id, kind: "shop", at: c.closed_at, entered: c.closed_at, icon: ClipboardCheck, title: "Cash counted and day closed", note: `By ${first(c.closer)}. ${c.difference ? `${money(Math.abs(c.difference))} ${c.difference > 0 ? "over" : "short"}` : "Matched"}`, value: money(c.counted_cash), href: `/closing?date=${date}`, off: c.status !== "closed", flag: c.status !== "closed" ? "Reopened" : undefined })),
   ].map((e) => ({ ...e, at: e.at && dayOf(e.at) === date ? e.at : null }));
   const show = (["sales", "stock", "money", "shop"] as const).find((k) => k === q.show), seen = all.filter((e) => !show || e.kind === show);

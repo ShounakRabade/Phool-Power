@@ -8,7 +8,7 @@ import { Figures, Notice, PageHeader, PaymentTag, Rows, Section } from "@/compon
 import { must, shop } from "@/lib/data";
 import { dateField, reasonField } from "@/lib/fields";
 import { appearance } from "@/lib/flora";
-import { longDate, money, qty, today, withUnit } from "@/lib/format";
+import { called, longDate, money, qty, today, withUnit } from "@/lib/format";
 
 export const metadata = { title: "Market trip" };
 type Trip = { id: string; trip_no: string; trip_date: string; place: string; went: string; distance_km: number | null; goods: number; travel: number; status: string; cancel_reason: string | null; notes: string | null };
@@ -27,7 +27,7 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
   const live = t.status === "active", total = t.goods + t.travel;
   return (
     <>
-      <PageHeader title={t.place} back={{ href: "/trips", label: "Market trips" }} note={`${t.trip_no}, ${longDate(t.trip_date)}. ${t.went.split(" ")[0]} went${t.distance_km ? `, ${qty(t.distance_km)} km there and back` : ""}.`}>
+      <PageHeader title={t.place} back={{ href: "/trips", label: "Market trips" }} note={`${t.trip_no}, ${longDate(t.trip_date)}. ${called(t.went)} went${t.distance_km ? `, ${qty(t.distance_km)} km there and back` : ""}.`}>
         {live && <FormButton tone="danger" label="Cancel trip" title={`Cancel ${t.trip_no}`} description="The flowers come off the shelf and the money goes back. This only works while none of them have been sold." op="cancel_trip" danger submit="Cancel this trip" success="Trip cancelled" extra={{ trip_id: id }} initial={{ date: today() }} fields={[reasonField, dateField("date", "Date cancelled", t.trip_date, today())]} />}
       </PageHeader>
       {!live && <div className="mb-6"><Notice tone="bad">Cancelled. {t.cancel_reason}</Notice></div>}

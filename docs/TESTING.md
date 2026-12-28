@@ -1,13 +1,13 @@
 # Testing
 
-Results on 28 December 2026.
+Results on 29 December 2026.
 
 | Check | Where | Result |
 | --- | --- | --- |
 | Type check, lint, production build | Local and Vercel | Clean |
-| 91 automated tests of money, stock, trips, turns, bargaining, payroll, access rules and random trading sequences | Local database | 91 passed |
-| A full trading day through the real screens: setup, market trip, a design, selling, undo, bargaining, three customers at once, selling with the signal cut, filling in flowers, split payment and balance, correcting, cancelling, freshness, waste, count, turns, payroll, rent, partners, closing, plus the ? help, the guide, the day log, a half-finished trip coming back after a restart, and drawers | Local app, phone and computer sizes | 32 of 32 steps passed on each |
-| All 63 screens load, fit the width and log no errors; 25 CSV downloads | Same | Passed |
+| 98 automated tests of money, stock, trips, turns, opening hours, breaks, bargaining, payroll, access rules and random trading sequences | Local database | 98 passed |
+| A full trading day through the real screens: setup, market trip, a design, selling, undo, bargaining, three customers at once, selling with the signal cut, filling in flowers, split payment and balance, correcting, cancelling, freshness, waste, count, opening with the shutter, breaks, handovers, earlier times, dragging the hours ring, changing a name, switching sounds off, shutting for the night, turns, payroll, rent, partners, closing, plus the ? help, the guide, the day log, a half-finished trip coming back after a restart, and drawers | Local app, phone and computer sizes | 38 of 38 steps passed on each |
+| All 65 screens load, fit the width and log no errors; 26 CSV downloads | Same | Passed |
 | Worker: sells and sees only today, every office page and table refused, no costs in what the till receives. Admin: everything, shown only as "Admin", with no name or email, and never offered for a trip, a turn or the counter. Switching a worker off works at once | Local, screens and API | Passed |
 | Two people at once: cannot sell the same last flowers, five taps make one sale, 12 sales at the same moment all save | Local | Passed |
 | Password reset from email to new password; used link refused | Local | Passed |

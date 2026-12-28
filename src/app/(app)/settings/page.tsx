@@ -1,4 +1,5 @@
 import { FormButton } from "@/components/form";
+import { UsualHours } from "@/components/usual-hours";
 import { button, Figures, Notice, PageHeader, Rows, Section, Tag } from "@/components/ui";
 import { me, must, partners, settings, shop } from "@/lib/data";
 import { strings } from "@/lib/fields";
@@ -26,6 +27,7 @@ export default async function Settings() {
           <Section title="Shop" action={<FormButton tone="link" label="Edit" title="Edit shop details" op="save:business_settings" id="settings" submit="Save changes" success="Changes saved" initial={strings(info)} fields={[{ name: "business_name", label: "Name" }, { name: "phone", label: "Phone", type: "tel", optional: true }, { name: "address", label: "Address", type: "textarea", optional: true }, { name: "gstin", label: "GSTIN", optional: true }]} />}>
             <Figures items={[{ label: "Name", value: info.business_name }, { label: "Phone", value: info.phone ?? "Not added" }, { label: "Address", value: <span className="block max-w-56 whitespace-pre-line">{info.address ?? "Not added"}</span> }, { label: "GSTIN", value: info.gstin ?? "Not added" }]} />
           </Section>
+          <div id="hours" className="scroll-mt-20"><Section title="Opening hours"><UsualHours opens={info.opens_at.slice(0, 5)} closes={info.closes_at.slice(0, 5)} /></Section></div>
           <Section title="Opening date" action={<FormButton tone="link" label="Change" title="Change the opening date" description="Every report starts from this day. Change it only to correct a mistake." op="change_commencement_date" submit="Change opening date" success="Opening date changed" initial={{ date: info.commencement_date }} fields={[{ name: "date", label: "Opening date", type: "date", max: today() }, { name: "reason", label: "Reason", type: "textarea" }]} />}>
             <p className="panel px-4 py-3"><strong>{longDate(info.commencement_date)}</strong>. Nothing can be dated before this day.{reasons.length > 0 && ` Changed ${reasons.length === 1 ? "once" : `${reasons.length} times`}, see History.`}</p>
           </Section>
@@ -39,7 +41,7 @@ export default async function Settings() {
             <p className="panel px-4 py-3">{info.min_margin_pct > 0 ? <>The till warns below <strong>cost plus {qty(info.min_margin_pct)}%</strong>. A worker sees that lowest price too, so they can bargain without you.</> : <>The till warns you below <strong>what the flowers cost</strong>. Workers get no warning until you set a margin, because the cost itself is hidden from them.</>}</p>
           </Section>
           <Section title="Ownership">
-            <Rows rows={owners.map((p) => ({ key: p.id, title: <span className="flex gap-2">{p.full_name}{p.id === partner.partner_id && <Tag tone="good">You</Tag>}</span>, meta: `${p.ownership_pct}% owner. ${p.phone ?? "No phone added"}`, action: <FormButton tone="quiet" className="px-3 text-sm" label="Edit" title="Edit partner" op="save:partners" id={p.id} submit="Save changes" success="Changes saved" initial={strings(p)} fields={[{ name: "full_name", label: "Name" }, { name: "phone", label: "Phone", type: "tel", optional: true }]} /> }))} />
+            <Rows rows={owners.map((p) => ({ key: p.id, title: <span className="flex gap-2">{p.full_name}{p.id === partner.partner_id && <Tag tone="good">You</Tag>}</span>, meta: `${p.legal_name && p.legal_name !== p.full_name ? `${p.legal_name}. ` : ""}${p.ownership_pct}% owner. ${p.phone ?? "No phone added"}`, action: <FormButton tone="quiet" className="px-3 text-sm" label="Edit" title="Edit partner" op="save:partners" id={p.id} submit="Save changes" success="Changes saved" initial={strings(p)} fields={[{ name: "full_name", label: "Name in the app" }, { name: "legal_name", label: "Full name on paper", optional: true }, { name: "phone", label: "Phone", type: "tel", optional: true }]} /> }))} />
           </Section>
           <Section title="Your login"><p className="panel px-4 py-3">{boss ? "Admin" : partner.email}. <Link href="/reset-password" className={button("link")}>Change password</Link></p></Section>
         </div>

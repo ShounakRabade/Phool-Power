@@ -30,7 +30,7 @@ Things that are **not** profit or loss: buying stock (it becomes cost only when 
 - **Salary for a month** is worked out day by day. Monthly staff earn the monthly rate divided by the days in that month; absent and unpaid leave earn nothing, half days earn half, unmarked days are paid. Daily, hourly and per-shift staff earn only what is marked.
 - **Correcting** a sale or purchase cancels the original on its original date and records the new version, so that day's figures are right. **Cancelling** records the reversal on the date you choose. Nothing is deleted.
 - **Earlier dates** are allowed back to the opening date, 4 December 2026, but not into a closed day. The entry also shows when it was really typed in.
-- **Allocating profit** divides net operating profit for the chosen dates by ownership, 50/50; an odd paisa falls to Atharva's side. Losses are divided the same way. The same day can never be allocated twice.
+- **Allocating profit** divides net operating profit for the chosen dates by ownership, 50/50; an odd paisa falls to the first partner's side. Losses are divided the same way. The same day can never be allocated twice.
 
 ## Entries behind each action
 

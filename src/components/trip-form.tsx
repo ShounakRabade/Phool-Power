@@ -13,7 +13,7 @@ import { button, PageHeader } from "@/components/ui";
 import { run } from "@/lib/actions";
 import { paidFromField } from "@/lib/fields";
 import { appearance } from "@/lib/flora";
-import { addDays, longDate, money, qty, withUnit } from "@/lib/format";
+import { addDays, called, longDate, money, qty, withUnit } from "@/lib/format";
 import { lineTotal, paise, rupees } from "@/lib/money";
 import type { AccountOption, CounterItem, PartnerOption, Person } from "@/lib/types";
 
@@ -114,7 +114,7 @@ export function TripForm({ items, people, me, suppliers: known, accounts, partne
             </section>
           )}
           <section className="panel space-y-4 p-4">
-            <div><p className="mb-1 text-sm font-semibold">Who went?</p><div className="flex flex-wrap gap-2">{people.map((p) => <button key={p.id} type="button" aria-pressed={who === p.id} onClick={() => setWho(p.id)} className={clsx("press min-h-11 rounded-md border px-4 font-semibold", who === p.id ? "border-rani bg-rani-tint" : "border-line")}>{p.name.split(" ")[0]}</button>)}</div></div>
+            <div><p className="mb-1 text-sm font-semibold">Who went?</p><div className="flex flex-wrap gap-2">{people.map((p) => <button key={p.id} type="button" aria-pressed={who === p.id} onClick={() => setWho(p.id)} className={clsx("press min-h-11 rounded-md border px-4 font-semibold", who === p.id ? "border-rani bg-rani-tint" : "border-line")}>{called(p.name)}</button>)}</div></div>
             <div className="grid grid-cols-2 gap-3">
               <div><Label htmlFor="t-place">Market</Label><input id="t-place" list="t-places" className="control" value={place} maxLength={120} onChange={(e) => setPlace(e.target.value)} /><datalist id="t-places">{places.map((p) => <option key={p} value={p} />)}</datalist></div>
               <div><Label htmlFor="t-date">Day</Label><input id="t-date" type="date" min={opened} max={today} value={date} onChange={(e) => moveDate(e.target.value)} className="control px-2" /></div>

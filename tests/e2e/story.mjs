@@ -41,7 +41,7 @@ await step("a partner signs in and lands where they were going", async () => { a
 await step("setup: shop, partners and capital", async () => {
   await go("/setup");
   await click("Add details"); await fill("Phone", "9800000000"); await done("Save details", "Details saved");
-  for (const [who, into] of [["Atharva", /^Cash/], ["Trinetra", /^UPI/]]) {
+  for (const [who, into] of [["Paddy", /^Cash/], ["Naga Naidu", /^UPI/]]) {
     await click(`Record ${who}'s capital`);
     const s = dialog().getByLabel("Went into"); await s.selectOption({ label: (await s.locator("option").allTextContents()).find((t) => into.test(t)) });
     await done("Record capital", "Capital recorded");
@@ -67,7 +67,7 @@ await step("a market trip fills the buckets and keeps the fuel", async () => {
   await page.getByText("₹2,420").first().waitFor(); await page.reload(); await page.waitForLoadState("networkidle"); await sees("Carried on from where you left off."); // a phone that closes the app keeps the trip
   assert.equal(await page.getByLabel("How many Sunflower").inputValue(), "20");
   await page.getByLabel("Market", { exact: true }).fill("Flower market"); await page.getByLabel(/^Fuel and travel/).fill("180"); await page.getByLabel(/^Round trip/).fill("14");
-  await choose(page.getByLabel("Who paid?", { exact: true }), /cash/i); await choose(page.getByLabel("Who paid for the fuel?"), /Atharva's own/);
+  await choose(page.getByLabel("Who paid?", { exact: true }), /cash/i); await choose(page.getByLabel("Who paid for the fuel?"), /Paddy's own/);
   await sees("₹2,420 of flowers, ₹180 to fetch them");
   await click("Save trip"); await page.waitForURL(/trips\/[0-9a-f-]{36}/); await sees(/2,600/);
 });
@@ -77,7 +77,34 @@ await step("a design, drawn while its flowers are chosen", async () => {
   await click("Wraps"); await click("Add Kraft paper"); await sees(/Gross margin/);
   await click("Save design"); await page.waitForURL(/bouquets$/); await sees("Six roses");
 });
-await step("opening the counter", async () => { await go("/"); await click("I am here"); await said("You have the counter"); await sees("Atharva is at the counter"); });
+await step("the shutter goes up, for a moment five minutes ago", async () => {
+  await go("/"); await sees("Usually open 9 am to 11 pm"); await click("Someone else, or an earlier time"); await click("5 minutes ago", dialog()); await click("Open the shop", dialog()); await said("The shop is open"); await dialog().waitFor({ state: "hidden" });
+  await sees("Paddy is at the counter"); await sees(/^Since .*[56] min$/);
+});
+await step("a tea break, then the shop changes hands and back", async () => {
+  await go("/"); await click("Break"); await click("Tea"); await sees(/^Having tea, /); await click("Back from tea"); await said("Welcome back"); await sees("Paddy is at the counter");
+  await click("Hand to Naga Naidu"); await sees("Naga Naidu is at the counter"); await page.waitForLoadState("networkidle"); await click("Hand to Paddy"); await sees("Paddy is at the counter");
+});
+await step("an earlier time set on the ring counts for the next tap only", async () => {
+  await go("/"); await click("It happened earlier"); const time = dialog().getByLabel("Time", { exact: true }), was = await time.inputValue(); await click("5 minutes earlier", dialog()); assert.notEqual(await time.inputValue(), was);
+  await time.fill("00:05"); await click("Use 12:05 am", dialog()); await dialog().waitFor({ state: "hidden" }); await click("Break"); await click("Lunch"); await page.getByRole("alert").filter({ hasText: /./ }).first().waitFor(); // nobody was there at five past midnight
+  await click("Use the time now"); await sees("It happened earlier"); await go("/"); await sees("Paddy is at the counter");
+});
+await step("the opening hours are dragged on the ring", async () => {
+  await go("/settings"); await page.locator("#hours").getByRole("button", { name: "Change" }).click(); await dialog().getByLabel("Opens", { exact: true }).fill("10:00"); await page.waitForTimeout(500);
+  const ring = await dialog().locator("svg[viewBox='0 0 300 300']").boundingBox(), at = (h) => { const a = (h / 24) * Math.PI * 2, k = ring.width / 300; return [ring.x + ring.width / 2 - 112 * k * Math.sin(a), ring.y + ring.height / 2 + 112 * k * Math.cos(a)]; };
+  await page.mouse.move(...at(10)); await page.mouse.down(); await page.mouse.move(...at(9.5), { steps: 4 }); await page.mouse.move(...at(8.5), { steps: 4 }); await page.mouse.up(); assert.equal(await dialog().getByLabel("Opens", { exact: true }).inputValue(), "08:30");
+  await done("Save hours", "Opening hours saved"); await sees("8:30 am to 11 pm");
+  await page.locator("#hours").getByRole("button", { name: "Change" }).click(); await dialog().getByRole("button", { name: /^Closes/ }).click(); await dialog().getByLabel("Closes", { exact: true }).fill("08:00"); await click("Save hours", dialog()); await dialog().getByText(/Closing/).last().waitFor();
+  await dialog().getByLabel("Closes", { exact: true }).fill("23:00"); await dialog().getByRole("button", { name: /^Opens/ }).click(); await dialog().getByLabel("Opens", { exact: true }).fill("09:00"); await done("Save hours", "Opening hours saved"); await sees("9 am to 11 pm");
+});
+await step("a partner changes their name, and their UPI button follows", async () => {
+  for (const [name, upi] of [["Paddy P", "Paid by UPI Paddy P"], ["Paddy", "Paid by UPI Paddy"]]) { await go("/more"); await click("Change your name"); await fill("Name", name); await done("Save name", "Name changed"); await page.getByRole("heading", { name, exact: true }).waitFor(); await go("/sales/new"); await page.getByRole("button", { name: upi, exact: true }).waitFor(); }
+});
+await step("sounds and petals switch off and stay off", async () => {
+  await go("/more"); const petals = page.getByRole("switch", { name: /Petals/ }); await click("Change your name"); assert(await page.locator(".petals i").count() > 0, "no petals on a tap"); await click("Close", dialog()); await petals.click(); await page.reload(); await page.waitForLoadState("networkidle"); assert.equal(await petals.getAttribute("aria-checked"), "false");
+  await click("Change your name"); assert.equal(await page.locator(".petals i").count(), 0, "petals fly although they are off"); await click("Close", dialog()); await petals.click(); assert.equal(await petals.getAttribute("aria-checked"), "true");
+});
 
 let quick;
 const pay = (how) => click(`Paid by ${how}`);
@@ -88,7 +115,7 @@ await step("a design sold in two taps", async () => {
   await page.getByRole("button", { name: /Six roses/ }).click(); await pay("Cash"); await said("₹250 saved. Cash"); quick = Date.now() - t; await sent();
 });
 await step("a sale taken back before it is sent", async () => {
-  await page.getByRole("button", { name: /^Six roses/ }).first().click(); await pay("UPI Atharva"); await said("₹250 saved. UPI Atharva"); await click("Undo");
+  await page.getByRole("button", { name: /^Six roses/ }).first().click(); await pay("UPI Paddy"); await said("₹250 saved. UPI Paddy"); await click("Undo");
   await page.getByRole("button", { name: /Price ₹250/ }).waitFor(); assert.equal(await page.evaluate(() => Object.entries(localStorage).find(([k]) => k.startsWith("pp-outbox"))[1]), "[]");
   await click("Clear this bouquet");
 });
@@ -98,7 +125,7 @@ await step("a new bouquet, built, bargained down and kept as a design", async ()
   await page.getByRole("button", { name: /Price ₹385/ }).click(); const s = dialog(); // 3 × 70, 6 × 25, 25
   for (const k of "340") await s.getByRole("button", { name: k, exact: true }).click(); await s.getByText(/₹45 off/).waitFor();
   await s.getByLabel("Keep this design").check(); await s.getByLabel("Name of the design").fill("Sunny six"); await click("Agree on ₹340", s);
-  await pay("UPI Trinetra"); await said("₹340 saved. UPI Trinetra"); await sent(); await page.waitForLoadState("networkidle");
+  await pay("UPI Naga Naidu"); await said("₹340 saved. UPI Naga Naidu"); await sent(); await page.waitForLoadState("networkidle");
   await tab("Designs"); await page.getByRole("button", { name: /Sunny six/ }).waitFor();
 });
 await step("a price below cost is pointed out", async () => {
@@ -113,12 +140,12 @@ await step("three customers at once, in any order", async () => {
   await page.reload(); await page.waitForLoadState("networkidle"); // a phone that restarts keeps every customer
   assert.equal(await queue.locator("button[aria-pressed]").count(), 3);
   await queue.getByText("₹250").click(); await pay("Cash"); await said("₹250 saved. Cash");
-  await queue.getByText("₹540").click(); await click("Split or later"); await dialog().getByLabel("Cash", { exact: true }).fill("200"); await dialog().getByLabel("UPI Atharva").fill("100"); await dialog().getByLabel("Who owes it?").fill("Blue scooter"); await click("Save, collect ₹240 later", dialog()); await said("₹240 to collect");
-  await queue.locator("button[aria-pressed]").first().click(); await pay("UPI Atharva"); await sent();
+  await queue.getByText("₹540").click(); await click("Split or later"); await dialog().getByLabel("Cash", { exact: true }).fill("200"); await dialog().getByLabel("UPI Paddy").fill("100"); await dialog().getByLabel("Who owes it?").fill("Blue scooter"); await click("Save, collect ₹240 later", dialog()); await said("₹240 to collect");
+  await queue.locator("button[aria-pressed]").first().click(); await pay("UPI Paddy"); await sent();
 });
 await step("a rush without signal: amounts now, flowers later", async () => {
   await go("/sales/new?quick"); await context.setOffline(true);
-  for (const [amount, how] of [["200", "Cash"], ["350", "UPI Atharva"]]) { for (const k of amount) await page.getByRole("button", { name: k, exact: true }).last().click(); await pay(how); await said(`₹${amount} saved`); }
+  for (const [amount, how] of [["200", "Cash"], ["350", "UPI Paddy"]]) { for (const k of amount) await page.getByRole("button", { name: k, exact: true }).last().click(); await pay(how); await said(`₹${amount} saved`); }
   await page.getByText(/No signal\. 2 sales are safe/).waitFor({ timeout: 15000 }); await context.setOffline(false); await page.evaluate(() => dispatchEvent(new Event("online"))); await sent();
   problems.length = 0; // failed requests are expected while the signal is cut
   await go("/sales/open"); await page.locator('a[href*="fill"]').first().click(); await page.waitForURL(/fill/); await page.waitForLoadState("networkidle");
@@ -146,7 +173,10 @@ await step("a freshness check and some waste from the bucket", async () => {
 await step("turns, a closed day and forgotten hours", async () => {
   await go("/days"); await click("Plan turns"); await click("Every 2 days", dialog()); await page.getByRole("button", { name: /^Plan to the end of/ }).click(); await page.getByText("Turns planned").waitFor({ timeout: 20000 }); await dialog().waitFor({ state: "hidden" });
   const days = page.locator("main li button"); const past = days.nth(4); await past.click(); await page.getByRole("button", { name: /was closed/ }).click(); await click("Weekly off", dialog()); await said("Marked as closed");
-  await days.nth(5).click(); await click("Add hours someone forgot"); await click("Trinetra", dialog()); await click("Save hours", dialog()); await said("Hours saved");
+  await days.nth(Number(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", day: "numeric" }).format(new Date())) - 1).click(); await click("Someone takes over later"); await click("Share the day", dialog()); await said("The day is shared"); await dialog().getByText("takes over at 4 pm").waitFor(); await click("Close", dialog()); await dialog().waitFor({ state: "hidden" });
+  await days.nth(5).click(); await click("Add hours someone forgot"); await click("Naga Naidu", dialog()); await click("Save hours", dialog()); await said("Hours saved"); await click("Break", dialog()); await click("Save break", dialog()); await said("Break saved"); await dialog().getByText(/^Lunch 2 pm, 30 min$/).waitFor(); await dialog().getByText("At the counter, 13 h 30 min").waitFor();
+  await dialog().getByRole("button", { name: "Change", exact: true }).last().click(); await dialog().getByLabel("Opens", { exact: true }).fill("11:00"); await click("Save hours", dialog()); await said("Hours changed for this day"); await dialog().getByText("Open 11 am to 11 pm").waitFor(); await click("Use usual", dialog()); await dialog().getByText("Open 9 am to 11 pm").waitFor();
+  await click("Close", dialog()); await dialog().waitFor({ state: "hidden" }); await sees("Hours this month");
 });
 await step("an employee, attendance, an advance and payroll", async () => {
   await go("/employees"); await click("Add employee"); await fill("Name", "Ravi Test"); await dialog().getByLabel("Joined on").fill("2026-12-04"); await fill("Rate", "9300"); await click("Add employee", dialog()); await page.waitForURL(/employees\/[0-9a-f-]{36}/); await page.waitForLoadState("networkidle");
@@ -156,7 +186,7 @@ await step("an employee, attendance, an advance and payroll", async () => {
   await click("Pay salary"); await dialog().locator("select").first().selectOption({ index: 1 }); await dialog().getByLabel("Amount").fill("1000"); await done("Record payment", "Salary payment recorded");
 });
 await step("rent from the reminder, and an unpaid bill", async () => {
-  await go("/"); await page.getByRole("link", { name: /Shop rent/ }).first().click(); await dialog().waitFor(); await dialog().getByLabel("Paid from").selectOption({ label: (await dialog().getByLabel("Paid from").locator("option").allTextContents()).find((t) => /Trinetra's own/.test(t)) }); await done("Record expense", "Expense recorded");
+  await go("/"); await page.getByRole("link", { name: /Shop rent/ }).first().click(); await dialog().waitFor(); await dialog().getByLabel("Paid from").selectOption({ label: (await dialog().getByLabel("Paid from").locator("option").allTextContents()).find((t) => /Naga Naidu's own/.test(t)) }); await done("Record expense", "Expense recorded");
   await go("/expenses"); await click("Add expense"); await fill("Amount", "240"); await dialog().getByLabel("Category").selectOption({ index: 2 }); await fill("What for", "Electricity"); await dialog().getByLabel("Paid from").selectOption({ label: "Not paid yet" }); await done("Record expense", "Expense recorded");
   await go("/expenses?status=unpaid"); await click("Pay"); await dialog().getByLabel("Paid from").selectOption({ index: 1 }); await done("Record payment", "Bill paid");
 });
@@ -166,6 +196,10 @@ await step("partners: reimburse, then allocate profit", async () => {
 });
 await step("moving money between accounts", async () => {
   await go("/settings/accounts"); await click("Move money"); await dialog().getByLabel("From").selectOption({ index: 1 }); await dialog().getByLabel("To").selectOption({ index: 3 }); await fill("Amount", "100"); await done("Move money", "Money moved");
+});
+await step("the shop shuts for the night with a recap", async () => {
+  await go("/"); await click("Close the shop"); await dialog().getByText("Naga Naidu").waitFor(); await click("Close now", dialog()); await said("Good night"); await dialog().waitFor({ state: "hidden" }); await sees(/^Closed at/); await page.getByRole("link", { name: "Count the cash" }).waitFor(); await page.getByRole("button", { name: "Share the day" }).waitFor();
+  await click("Open again"); await sees("Paddy is at the counter");
 });
 await step("closing with a difference needs a reason, then blocks the day", async () => {
   await go("/closing"); await click("One more ₹500 note"); await click("One more ₹10 note"); await page.getByText("₹510").first().waitFor(); await click("Close the day"); await page.locator("p[role=alert], [role=alert]").first().waitFor();
@@ -188,7 +222,7 @@ await step("help opens on every screen, and the guide finds things", async () =>
 });
 await step("the day log holds everything that happened, and filters it", async () => {
   await go("/"); await page.getByRole("link", { name: /day log/i }).first().click(); await page.waitForURL(/log/); await page.waitForLoadState("networkidle");
-  for (const t of ["Six roses", "Electricity", "Sunflower thrown", "Cash counted and day closed", "Salary paid: Ravi Test"]) await page.getByText(new RegExp(t)).first().waitFor();
+  for (const t of ["Six roses", "Electricity", "Sunflower thrown", "Cash counted and day closed", "Salary paid: Ravi Test", "Paddy opened the shop", "Paddy: tea break"]) await page.getByText(new RegExp(t)).first().waitFor();
   await page.locator("main").getByRole("link", { name: "Stock", exact: true }).click(); await page.waitForURL(/show=|kind=|only=|\?/); await page.getByText("Electricity").waitFor({ state: "detached" });
   await go("/log"); await page.getByRole("link", { name: "Previous day" }).click(); await page.getByRole("link", { name: "Next day" }).waitFor();
 });

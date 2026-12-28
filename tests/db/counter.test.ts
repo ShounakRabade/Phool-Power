@@ -40,7 +40,7 @@ describe("four kinds of access", () => {
     // every table and view is empty to a worker, whatever the browser asks for
     const names = await admin<{ n: string }>("select tablename n from pg_tables where schemaname = 'public' union select viewname from pg_views where schemaname = 'public'");
     for (const { n } of names) expect(await q(`select * from public.${n}`), n).toEqual([]);
-    const allowed = ["add_sale_flowers", "cancel_sale", "collect_payment", "create_sale", "record_freshness_check", "record_wastage", "set_counter"];
+    const allowed = ["add_sale_flowers", "cancel_sale", "collect_payment", "create_sale", "record_freshness_check", "record_wastage", "set_counter", "set_my_name", "take_break", "close_earlier"];
     const fns = await admin<{ n: string }>("select proname n from pg_proc where pronamespace = 'public'::regnamespace and pg_get_function_identity_arguments(oid) = 'p jsonb' and has_function_privilege('authenticated', oid, 'execute')");
     expect(fns.length).toBeGreaterThan(35);
     for (const { n } of fns) if (!allowed.includes(n)) await fails(() => rpc(n, { date: t }), /Only the partners/);
@@ -197,7 +197,7 @@ describe("bargaining, designs and paying later", () => {
     expect((await open()).owed).toEqual([]);
   });
   it("offers cash and both UPI names at the counter", async () => {
-    expect((await counter()).accounts.filter((a) => a.at_counter).map((a) => a.name)).toEqual(["Cash", "UPI Atharva", "UPI Trinetra"]);
+    expect((await counter()).accounts.filter((a) => a.at_counter).map((a) => a.name)).toEqual(["Cash", "UPI Paddy", "UPI Naga Naidu"]);
   });
 });
 
@@ -215,7 +215,7 @@ describe("turns, closed days and market trips", () => {
   });
   it("asks when a forgotten shift ended instead of guessing", async () => {
     await admin("insert into shifts (member_id, started_at, entered_by) values ($1, '2026-12-05T10:00:00+05:30', $1)", [atharva.partner]);
-    await fails(() => rpc("set_counter", { member_ids: [atharva.partner] }), /never ended/);
+    await fails(() => rpc("set_counter", { member_ids: [atharva.partner] }), /never closed/);
     const [s] = await q<{ id: string }>("select id from shifts");
     await rpc("fix_shift", { id: s.id, day: "2026-12-05", from: "10:00", to: "18:30" });
     const { r } = await one<{ r: { shifts: unknown[] } }>("select insights('2026-12-04', '2026-12-06') r");
@@ -236,7 +236,7 @@ describe("turns, closed days and market trips", () => {
     const trip = await rpc("record_trip", { trip_date: day(1), member_id: atharva.partner, place: "Flower market", distance_km: 24,
       purchases: [{ items: [{ item_id: rose, quantity: 50, unit_price: 8 }], payments: [{ amount: 400, cash_account_id: cash.cash }] }],
       travel: [{ category_id: fuel.id, amount: 180, partner_id: atharva.partner }] });
-    expect(await one("select goods, travel, went from trip_overview")).toEqual({ goods: 400, travel: 180, went: "Atharva Pandharpurkar" });
+    expect(await one("select goods, travel, went from trip_overview")).toEqual({ goods: 400, travel: 180, went: "Paddy" });
     expect(await stock(rose)).toMatchObject({ on_hand: 50, avg_cost: 8 });
     expect(await pnl()).toMatchObject({ operating_expenses: 180 });
     expect((await one<{ d: number }>("select reimbursement_due d from partner_overview where slot = 1")).d).toBe(180);
@@ -255,5 +255,94 @@ describe("turns, closed days and market trips", () => {
     await fails(() => rpc("record_trip", { trip_date: day(1), member_id: atharva.partner, place: "Market", purchases: [{ items: [{ item_id: rose, quantity: 1, unit_price: 5 }], payments: [{ amount: 5, cash_account_id: cash.cash }] }], travel: [{ category_id: randomUUID(), amount: 5, cash_account_id: cash.cash }] }), /Choose a category/);
     expect(await q("select id from market_trips")).toEqual([]);
     expect(await stock(rose)).toMatchObject({ on_hand: 0 });
+  });
+});
+
+describe("the shop clock", () => {
+  const at = async (member: string, day: string, from: string, to: string | null) =>
+    (await admin<{ id: string }>("insert into shifts (member_id, started_at, ended_at, entered_by) values ($1, ($2 || 'T' || $3 || '+05:30')::timestamptz, ($2 || 'T' || $4 || '+05:30')::timestamptz, $1) returning id", [member, day, from, to]))[0].id;
+  type Clock = { clock: { opens: string; closes: string }; turns: { who: string; to: string | null; breaks: { kind: string; to: string | null }[] }[]; left_open: { day: string; closes: string } | null; here: { id: string }[] };
+  const clock = async () => (await one<{ r: Clock }>("select counter() r")).r;
+
+  it("opens at nine and closes at eleven until someone changes it, or one day differs", async () => {
+    expect((await clock()).clock).toEqual({ opens: "09:00", closes: "23:00" });
+    await q("update business_settings set opens_at = '10:00', closes_at = '22:30' where id");
+    expect((await clock()).clock).toEqual({ opens: "10:00", closes: "22:30" });
+    const t = await now();
+    await rpc("set_shop_days", { from: t, opens_at: "07:00", closes_at: "20:00" });
+    await rpc("set_shop_days", { from: t, keeper_id: trinetra.partner, second_id: atharva.partner, swap_at: "15:30" });
+    expect(await clock()).toMatchObject({ clock: { opens: "07:00", closes: "20:00" }, keeper: trinetra.partner, second: atharva.partner, swap_at: "15:30" });
+    await rpc("set_shop_days", { from: t, opens_at: "", closes_at: "" });
+    expect((await clock()).clock).toEqual({ opens: "10:00", closes: "22:30" });
+    await fails(() => rpc("set_shop_days", { from: t, opens_at: "20:00", closes_at: "09:00" }), /after the opening/);
+    await fails(() => rpc("set_shop_days", { from: t, keeper_id: atharva.partner, second_id: atharva.partner, swap_at: "15:00" }), /two different people/);
+    await fails(() => q("update business_settings set opens_at = '23:30' where id"), /hours_in_order/);
+  });
+  it("keeps breaks out of the hours worked", async () => {
+    const id = await at(atharva.partner, "2026-12-05", "09:00", "17:00");
+    await rpc("fix_break", { shift_id: id, kind: "lunch", from: "13:00", to: "13:45" });
+    const tea = await rpc("fix_break", { shift_id: id, kind: "tea", from: "16:00", to: "16:15" });
+    const hours = async () => (await one<{ r: { shifts: { hours: number }[] } }>("select insights('2026-12-04', '2026-12-06') r")).r.shifts[0].hours;
+    expect(await hours()).toBe(7);
+    expect((await one<{ r: unknown[] }>("select report('emp_shifts', '2026-12-04', '2026-12-06') r")).r).toMatchObject([{ person: "Paddy", breaks: 60, hours: 7 }]);
+    expect((await one<{ r: unknown[] }>("select report('shop_hours', '2026-12-04', '2026-12-06') r")).r).toMatchObject([{ opened: "09:00", closed: "17:00", due_open: "09:00", due_close: "23:00", hours: 8, people: "Paddy" }]);
+    await fails(() => rpc("fix_break", { shift_id: id, kind: "tea", from: "13:30", to: "14:00" }), /already a break/);
+    await fails(() => rpc("fix_break", { shift_id: id, kind: "tea", from: "16:50", to: "17:10" }), /inside the hours/);
+    await fails(() => rpc("fix_shift", { id, day: "2026-12-05", from: "09:00", to: "15:00" }), /break falls outside/);
+    await rpc("fix_break", { id: tea, remove: true });
+    expect(await hours()).toBe(7.3);
+  });
+  it("starts and ends a break, and ends it when they leave", async () => {
+    await fails(() => rpc("take_break", { member_id: atharva.partner, kind: "tea" }), /not at the counter/);
+    await signIn(worker);
+    await rpc("set_counter", { member_ids: [atharva.partner] });
+    await rpc("take_break", { member_id: atharva.partner, kind: "tea" });
+    expect((await clock()).turns).toMatchObject([{ who: atharva.partner, to: null, breaks: [{ kind: "tea", to: null }] }]);
+    await fails(() => rpc("take_break", { member_id: atharva.partner, kind: "lunch" }), /already on a break/);
+    await rpc("take_break", { member_id: atharva.partner, kind: "" });
+    await fails(() => rpc("take_break", { member_id: atharva.partner, kind: "" }), /already ended/);
+    await rpc("take_break", { member_id: atharva.partner, kind: "dinner" });
+    await rpc("set_counter", { member_ids: [trinetra.partner] });
+    const { turns, here } = await clock();
+    expect(here).toMatchObject([{ id: trinetra.partner }]);
+    expect(turns.flatMap((t) => t.breaks).every((b) => b.to)).toBe(true);
+  });
+  it("credits a sale to whoever is not at lunch", async () => {
+    await stocked();
+    await rpc("set_counter", { member_ids: [trinetra.partner, worker.partner] });
+    await rpc("take_break", { member_id: trinetra.partner, kind: "lunch" });
+    await quick(100);
+    expect(await one("select served_by from sales")).toEqual({ served_by: worker.partner });
+  });
+  it("lets the morning say when last night ended, past midnight too", async () => {
+    await at(atharva.partner, "2026-12-05", "18:00", null);
+    expect((await clock()).left_open).toEqual({ day: "2026-12-05", closes: "23:00" });
+    await signIn(worker);
+    await fails(() => rpc("set_counter", { member_ids: [worker.partner] }), /never closed/);
+    await fails(() => rpc("close_earlier", { day: "2026-12-05", time: "17:00" }), /later time/);
+    await rpc("close_earlier", { day: "2026-12-05", time: "00:20" });
+    expect(await admin("select extract(epoch from ended_at - started_at) / 60 mins from shifts")).toMatchObject([{ mins: 380 }]);
+    expect((await clock()).left_open).toBeNull();
+    await rpc("set_counter", { member_ids: [worker.partner] });
+  });
+  it("refuses hours that overlap, and a time that has not come", async () => {
+    await at(atharva.partner, "2026-12-05", "09:00", "13:00");
+    await fails(() => rpc("fix_shift", { member_id: atharva.partner, day: "2026-12-05", from: "12:00", to: "15:00" }), /already have hours/);
+    const id = await rpc("fix_shift", { member_id: trinetra.partner, day: "2026-12-05", from: "12:00", to: "15:00" });
+    await rpc("fix_shift", { id, remove: true });
+    expect(await q("select id from shifts")).toHaveLength(1);
+    const [{ m }] = await admin<{ m: string }>("select to_char((now() at time zone 'Asia/Kolkata') + interval '10 minutes', 'HH24:MI') m");
+    if (m > "00:10") await fails(() => rpc("set_counter", { member_ids: [atharva.partner], at: m }), /not come yet/);
+  });
+  it("lets each person choose their own name, and the UPI button follows", async () => {
+    expect(await one("select full_name, legal_name from partners where id = $1", [atharva.partner])).toEqual({ full_name: "Paddy", legal_name: "Atharva Pandharpurkar" });
+    await rpc("set_my_name", { full_name: "Captain" });
+    expect(await one("select full_name from members where id = $1", [atharva.partner])).toEqual({ full_name: "Captain" });
+    expect(await q("select id from cash_accounts where name = 'UPI Captain'")).toHaveLength(1);
+    await fails(() => rpc("set_my_name", { full_name: "naga naidu" }), /already goes by/);
+    await signIn(boss);
+    await fails(() => rpc("set_my_name", { full_name: "Someone" }), /always called Admin/);
+    await signIn(worker);
+    await rpc("set_my_name", { full_name: "Sunny" });
   });
 });

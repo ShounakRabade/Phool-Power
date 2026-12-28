@@ -27,6 +27,8 @@ const paidOnce = <T extends z.ZodType>(s: T) =>
 const payment = z.object({ amount: amount("Payment"), ...paidFrom, paid_on: optDate });
 const bought = z.object({ item_id: id, quantity: quantity(), unit_name: text("Unit", 30), unit_price: amount0("Unit price"), expiry_date: optDate, storage_notes: optText(300) });
 const time = z.string().regex(/^\d{2}:\d{2}$/, "Choose a time");
+const optTime = z.union([time, z.literal("")]).optional();
+const breakKind = z.enum(["tea", "lunch", "dinner", "other"], "Choose what kind of break");
 const material = z.object({ item_id: id, quantity: quantity() });
 
 export const rpcOps = {
@@ -43,9 +45,13 @@ export const rpcOps = {
   cancel_sale: z.object({ ...request, sale_id: id, reason, date, return_stock: z.boolean(), refund_account_id: optId }),
   update_sale_details: z.object({ sale_id: id, customer_id: optId, owed_by: optText(120), notes: optText() }),
   add_sale_flowers: z.object({ ...request, sale_id: id, size_id: optId, materials: z.array(material).optional(), description: optText(120), list_price: optAmount("Asking price"), save_as: optText(120), no_flowers: z.boolean().optional() }),
-  set_counter: z.object({ ...request, member_ids: z.array(id).max(10) }),
-  fix_shift: z.object({ ...request, id: optId, member_id: optId, day: date, from: time, to: time }).refine((v) => v.from < v.to, { path: ["to"], message: "The end is before the start" }),
-  set_shop_days: z.object({ ...request, from: date, to: optDate, is_closed: z.union([z.boolean(), z.stringbool()]), reason: optText(120), keeper_id: optId }),
+  set_counter: z.object({ ...request, member_ids: z.array(id).max(10), at: optTime }),
+  take_break: z.object({ ...request, member_id: id, kind: z.union([breakKind, z.literal("")]), at: optTime }),
+  close_earlier: z.object({ ...request, day: date, time }),
+  fix_break: z.object({ ...request, id: optId, shift_id: optId, kind: breakKind.optional(), from: optTime, to: optTime, remove: z.boolean().optional() }).refine((v) => v.remove || (v.from && v.to), { path: ["to"], message: "Set when the break started and ended" }),
+  set_my_name: z.object({ ...request, full_name: text("Name", 30) }),
+  fix_shift: z.object({ ...request, id: optId, member_id: optId, day: date, from: time, to: time, remove: z.boolean().optional() }).refine((v) => v.remove || v.from < v.to || v.to < "05:00", { path: ["to"], message: "The end is before the start" }),
+  set_shop_days: z.object({ ...request, from: date, to: optDate, is_closed: z.union([z.boolean(), z.stringbool()]), reason: optText(120), keeper_id: optId, second_id: optId, swap_at: optTime, opens_at: optTime, closes_at: optTime }),
   save_member: z.object({ ...request, id: optId, full_name: text("Name", 120), email: z.union([z.literal(""), z.email("Check the email address")]), is_active: z.boolean().optional() }),
   record_trip: z.object({
     ...request, trip_date: date, member_id: id, place: text("Market", 120), distance_km: z.union([z.literal(""), number("Distance").refine((v) => Number(v) > 0 && Number(v) < 5000, "Check the distance")]).optional(), notes: optText(300),
@@ -122,8 +128,8 @@ export const recordOps = {
   cash_accounts: z.object({ name: text("Name", 60), kind: z.enum(["upi", "bank", "other"]).optional(), at_counter: z.boolean().optional(), is_active: z.boolean().optional() }),
   expense_categories: z.object({ name: text("Name", 60), is_active: z.boolean().optional() }),
   recurring_expenses: z.object({ category_id: id, description: text("Description"), amount: amount(), starts_on: optDate, ends_on: optDate, due_day: number("Due day").refine((v) => Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 28, "Choose a day from 1 to 28"), is_active: z.boolean().optional() }),
-  business_settings: z.object({ business_name: text("Business name", 120).optional(), phone: optText(30), address: optText(), gstin: optText(20), min_margin_pct: number("Margin").refine((v) => Number(v) >= 0 && Number(v) <= 90, "Use 0 to 90").optional(), skipped_setup_steps: z.array(z.string().max(30)).max(20).optional() }),
-  partners: z.object({ full_name: text("Name", 120), phone: optText(30) }),
+  business_settings: z.object({ business_name: text("Business name", 120).optional(), phone: optText(30), address: optText(), gstin: optText(20), min_margin_pct: number("Margin").refine((v) => Number(v) >= 0 && Number(v) <= 90, "Use 0 to 90").optional(), opens_at: time.optional(), closes_at: time.optional(), skipped_setup_steps: z.array(z.string().max(30)).max(20).optional() }).refine((v) => !v.opens_at || !v.closes_at || v.opens_at < v.closes_at, { path: ["closes_at"], message: "Closing has to be after opening" }),
+  partners: z.object({ full_name: text("Name", 30), legal_name: optText(120), phone: optText(30) }),
 } as const;
 
 export type RpcOp = keyof typeof rpcOps;

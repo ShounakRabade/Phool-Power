@@ -6,7 +6,7 @@ import { SkipStep } from "@/components/skip-step";
 import { button, PageHeader } from "@/components/ui";
 import { accounts, must, partners, settings, shop } from "@/lib/data";
 import { accountOptions, dateField, strings } from "@/lib/fields";
-import { today } from "@/lib/format";
+import { called, today } from "@/lib/format";
 import { setupLeft, setupSteps, type SetupStatus } from "@/lib/setup";
 import type { PartnerSummary } from "@/lib/types";
 
@@ -17,8 +17,8 @@ export default async function Setup() {
   const left = setupLeft(status), t = today();
   const own = (key: string) => {
     if (key === "business") return <FormButton tone={status.business ? "quiet" : "primary"} label={status.business ? "Edit details" : "Add details"} title="Shop details" op="save:business_settings" id="settings" submit="Save details" success="Details saved" initial={strings(info)} fields={[{ name: "business_name", label: "Name" }, { name: "phone", label: "Phone", type: "tel" }, { name: "address", label: "Address", type: "textarea", optional: true }, { name: "gstin", label: "GSTIN", optional: true }]} />;
-    if (key === "partners") return owners.map((p) => <FormButton key={p.id} tone={p.phone ? "quiet" : "primary"} label={p.full_name.split(" ")[0]} title={p.full_name} op="save:partners" id={p.id} submit="Save details" success="Details saved" initial={strings(p)} fields={[{ name: "full_name", label: "Name" }, { name: "phone", label: "Phone", type: "tel" }]} />);
-    if (key === "capital") return summary.filter((p) => p.contributed === 0).map((p) => <FormButton key={p.id} label={`Record ${p.full_name.split(" ")[0]}'s capital`} title={`${p.full_name}'s starting capital`} description="Check the amount, and choose where the money went." op="record_partner_transaction" submit="Record capital" success="Capital recorded" extra={{ partner_id: p.id, kind: "initial_capital" }} initial={{ amount: "10000", date: info.commencement_date }} fields={[{ name: "amount", label: "Amount", type: "money", half: true }, { name: "cash_account_id", label: "Went into", type: "select", options: accountOptions(accts), half: true }, dateField("date", "Date", info.commencement_date, t)]} />);
+    if (key === "partners") return owners.map((p) => <FormButton key={p.id} tone={p.phone ? "quiet" : "primary"} label={called(p.full_name)} title={p.full_name} op="save:partners" id={p.id} submit="Save details" success="Details saved" initial={strings(p)} fields={[{ name: "full_name", label: "Name" }, { name: "phone", label: "Phone", type: "tel" }]} />);
+    if (key === "capital") return summary.filter((p) => p.contributed === 0).map((p) => <FormButton key={p.id} label={`Record ${called(p.full_name)}'s capital`} title={`${p.full_name}'s starting capital`} description="Check the amount, and choose where the money went." op="record_partner_transaction" submit="Record capital" success="Capital recorded" extra={{ partner_id: p.id, kind: "initial_capital" }} initial={{ amount: "10000", date: info.commencement_date }} fields={[{ name: "amount", label: "Amount", type: "money", half: true }, { name: "cash_account_id", label: "Went into", type: "select", options: accountOptions(accts), half: true }, dateField("date", "Date", info.commencement_date, t)]} />);
     return null;
   };
   return (

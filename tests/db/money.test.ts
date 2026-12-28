@@ -92,7 +92,7 @@ describe("sales", () => {
     const { small } = await shop();
     const before = await one<{ balance: number }>("select balance from cash_accounts where kind = 'cash'");
     await sale([{ kind: "bouquet", size_id: small, quantity: 1, unit_price: 300 }], { payments: [{ amount: 100, cash_account_id: cash.cash }, { amount: 200, cash_account_id: cash.upi }] });
-    expect(await q("select kind, balance from cash_accounts where kind = 'cash' or name = 'UPI Atharva' order by kind")).toEqual([{ kind: "cash", balance: before.balance + 100 }, { kind: "upi", balance: 200 }]);
+    expect(await q("select kind, balance from cash_accounts where kind = 'cash' or name = 'UPI Paddy' order by kind")).toEqual([{ kind: "cash", balance: before.balance + 100 }, { kind: "upi", balance: 200 }]);
   });
 
   it("keeps unpaid balances apart from cash and collects them later", async () => {
@@ -166,7 +166,7 @@ describe("sales", () => {
     expect(await stock(rose)).toMatchObject({ on_hand: 100, stock_value: 1000 });
     expect((await pnl(day(1), day(1))).revenue).toBe(300);
     expect((await pnl(day(3), day(3))).revenue).toBe(-300);
-    expect(await one("select balance from cash_accounts where name = 'UPI Atharva'")).toEqual({ balance: 300 });
+    expect(await one("select balance from cash_accounts where name = 'UPI Paddy'")).toEqual({ balance: 300 });
     await fails(() => rpc("cancel_sale", { sale_id: id, reason: "again please", date: day(3) }), /already cancelled/);
     const { r } = await one<{ r: { revenue: number }[] }>("select report('sales_daily', $1, $2) r", [day(0), day(5)]);
     expect(r.map((x) => x.revenue)).toEqual([300, -300]);

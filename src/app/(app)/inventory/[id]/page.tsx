@@ -10,7 +10,7 @@ import { button, Empty, Figures, PageHeader, Rows, Section, Tag } from "@/compon
 import { must, shop, settings } from "@/lib/data";
 import { appearance } from "@/lib/flora";
 import { dateField, reasonField, strings, wastageReasons } from "@/lib/fields";
-import { expiryText, longDate, money, qty, shortDate, today, withUnit } from "@/lib/format";
+import { called, expiryText, longDate, money, qty, shortDate, today, withUnit } from "@/lib/format";
 import { itemFields } from "@/lib/item-fields";
 import type { Batch, Item } from "@/lib/types";
 
@@ -56,7 +56,7 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
           <Section title="Movements">
             <Rows empty={<p className="panel px-4 py-4 text-soft">No stock has moved yet.</p>} rows={movements.map((m) => ({
               key: String(m.id), href: sources[m.source_table] ? `${sources[m.source_table]}${m.source_id}` : undefined, title: `${moves[m.kind] ?? m.kind}${m.is_reversal ? ", reversed" : ""}`,
-              meta: `${shortDate(m.txn_date)}, batch ${m.batch.batch_no}, by ${m.by.full_name.split(" ")[0]}`, value: `${m.quantity > 0 ? "+" : "−"}${withUnit(Math.abs(m.quantity), u)}`, sub: money(Math.abs(m.value)),
+              meta: `${shortDate(m.txn_date)}, batch ${m.batch.batch_no}, by ${called(m.by.full_name)}`, value: `${m.quantity > 0 ? "+" : "−"}${withUnit(Math.abs(m.quantity), u)}`, sub: money(Math.abs(m.value)),
             }))} />
             {movements.length === 40 && <p className="mt-2 text-sm text-soft">Showing the latest 40. The full list is in <Link href="/reports/stock_movements" className={button("link")}>Stock movements</Link>.</p>}
           </Section>

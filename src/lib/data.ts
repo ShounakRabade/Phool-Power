@@ -36,8 +36,8 @@ export const counter = cache(async () => must<Counter>((await floor()).rpc("coun
 
 export const settings = cache(async () => {
   const db = await shop();
-  return must<{ business_name: string; commencement_date: string; phone: string | null; address: string | null; gstin: string | null; min_margin_pct: number; skipped_setup_steps: string[] }>(
-    db.from("business_settings").select("business_name, commencement_date, phone, address, gstin, min_margin_pct, skipped_setup_steps").single(),
+  return must<{ business_name: string; commencement_date: string; opens_at: string; closes_at: string; phone: string | null; address: string | null; gstin: string | null; min_margin_pct: number; skipped_setup_steps: string[] }>(
+    db.from("business_settings").select("business_name, commencement_date, opens_at, closes_at, phone, address, gstin, min_margin_pct, skipped_setup_steps").single(),
   );
 });
 export const accounts = cache(async () => {
@@ -46,7 +46,7 @@ export const accounts = cache(async () => {
 });
 export const partners = cache(async () => {
   const db = await shop();
-  return must<PartnerOption[]>(db.from("partners").select("id, slot, full_name, phone, ownership_pct").order("slot"));
+  return must<PartnerOption[]>(db.from("partners").select("id, slot, full_name, legal_name, phone, ownership_pct").order("slot"));
 });
 
 export async function fileUrl(bucket: "receipts" | "products", path: string | null) {

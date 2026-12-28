@@ -3,7 +3,7 @@ import { Head } from "@/components/flora";
 import { button, Empty, PageHeader, Tag } from "@/components/ui";
 import { must, shop } from "@/lib/data";
 import { appearance } from "@/lib/flora";
-import { money, qty, shortDate } from "@/lib/format";
+import { called, money, qty, shortDate } from "@/lib/format";
 
 export const metadata = { title: "Market trips" };
 type Trip = { id: string; trip_no: string; trip_date: string; place: string; went: string; distance_km: number | null; goods: number; travel: number; status: string };
@@ -25,7 +25,7 @@ export default async function Trips() {
             return (
               <li key={t.id}><Link href={`/trips/${t.id}`} className={`press panel block p-4 hover:border-field md:px-6 ${t.status === "cancelled" ? "opacity-60" : ""}`}>
                 <span className="flex items-start justify-between gap-4">
-                  <span><span className="block font-semibold">{shortDate(t.trip_date)}, {t.place} {t.status === "cancelled" && <Tag tone="bad">Cancelled</Tag>}</span><span className="text-sm text-soft">{t.went.split(" ")[0]} went{t.distance_km ? `, ${qty(t.distance_km)} km` : ""}</span></span>
+                  <span><span className="block font-semibold">{shortDate(t.trip_date)}, {t.place} {t.status === "cancelled" && <Tag tone="bad">Cancelled</Tag>}</span><span className="text-sm text-soft">{called(t.went)} went{t.distance_km ? `, ${qty(t.distance_km)} km` : ""}</span></span>
                   <span className="text-right"><span className="display-num block text-2xl">{money(t.goods + t.travel)}</span>{t.travel > 0 && <span className="text-sm text-soft">{money(t.travel)} fuel</span>}</span>
                 </span>
                 {heads.length > 0 && <span className="mt-3 flex -space-x-1.5">{heads.map((h) => <Head key={h.id} {...appearance({ ...h, category: h.category.name, kind: h.category.kind })} className="size-9" />)}</span>}

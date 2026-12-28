@@ -9,6 +9,7 @@ import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 
 import { toast } from "sonner";
 import { button } from "@/components/ui";
 import { run } from "@/lib/actions";
+import { feel, type Moment } from "@/lib/feel";
 import { check, type Op, type Result } from "@/lib/ops";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
@@ -36,12 +37,12 @@ export function useSave(op: Op) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Extract<Result, { ok: false }> | null>(null);
   const save = useCallback(
-    async (values: Record<string, unknown>, options: { id?: string; success?: string; then?: (id: string | null) => void } = {}) => {
+    async (values: Record<string, unknown>, options: { id?: string; success?: string; mood?: Moment; then?: (id: string | null) => void } = {}) => {
       if (busyRef.current) return false;
       request.current ??= crypto.randomUUID();
       const payload = { request_id: request.current, ...values };
       const local = check(op, payload);
-      if (!local.ok) return setError(local), false;
+      if (!local.ok) return setError(local), feel("no"), false;
       busyRef.current = true;
       setBusy(true);
       setError(null);
@@ -53,9 +54,9 @@ export function useSave(op: Op) {
       }
       busyRef.current = false;
       setBusy(false);
-      if (!result.ok) return setError(result), false;
+      if (!result.ok) return setError(result), feel("no"), false;
       request.current = null;
-      if (options.success) toast.success(options.success);
+      if (options.success) { toast.success(options.success); feel(options.mood ?? "saved"); }
       if (options.then) options.then(result.id);
       else router.refresh();
       return true;

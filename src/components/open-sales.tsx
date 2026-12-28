@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Bouquet } from "@/components/bouquet";
 import { clock, saleName, SaleSheet } from "@/components/sale-sheet";
 import { button, Section } from "@/components/ui";
-import { daysBetween, money, shortDate } from "@/lib/format";
+import { called, daysBetween, money, shortDate } from "@/lib/format";
 import type { Counter, SaleCard } from "@/lib/types";
 
 export function OpenSales({ till, owed, waiting }: { till: Counter; owed: SaleCard[]; waiting: SaleCard[] }) {
@@ -19,7 +19,7 @@ export function OpenSales({ till, owed, waiting }: { till: Counter; owed: SaleCa
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {waiting.map((s) => (
               <li key={s.id}><Link href={`/sales/new?fill=${s.id}`} className="press panel flex h-full flex-col p-4 hover:border-field">
-                <Zap className="size-5 text-warn" strokeWidth={1.75} aria-hidden="true" /><span className="display-num mt-3 text-3xl">{money(s.total)}</span><span className="mt-1 text-sm text-soft">{when(s)}, {s.by.split(" ")[0]}</span><span className="mt-3 font-semibold text-rani">Add flowers</span>
+                <Zap className="size-5 text-warn" strokeWidth={1.75} aria-hidden="true" /><span className="display-num mt-3 text-3xl">{money(s.total)}</span><span className="mt-1 text-sm text-soft">{when(s)}, {called(s.by)}</span><span className="mt-3 font-semibold text-rani">Add flowers</span>
               </Link></li>
             ))}
           </ul>

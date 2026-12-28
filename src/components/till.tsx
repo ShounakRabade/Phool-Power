@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { toast } from "sonner";
+import { feel } from "@/lib/feel";
 import { Bouquet } from "@/components/bouquet";
 import { FieldError, Label, NumberInput, Sheet, useSave } from "@/components/form";
 import { Head } from "@/components/flora";
@@ -15,7 +16,7 @@ import { useOutbox } from "@/components/outbox";
 import { Tick } from "@/components/tick";
 import { button } from "@/components/ui";
 import { appearance, tired, type Stem } from "@/lib/flora";
-import { longDate, money, qty, withUnit } from "@/lib/format";
+import { called, longDate, money, qty, withUnit } from "@/lib/format";
 import { paise, rupees } from "@/lib/money";
 import { agreed, asking, change, describe, floorOf, fromDesign, isEmpty, needs, newBunch, newSlip, roundPrices, saleLines, slipEmpty, slipTotal, type Bunch, type Slip } from "@/lib/slip";
 import type { Counter, CounterItem, Design, SaleCard } from "@/lib/types";
@@ -127,6 +128,7 @@ export function Till({ data, photos, correcting, filling }: { data: Counter; pho
     setOpen(null); setProblem("");
     if (data.designs.length) setPane("designs");
     const how = owed_by ? `${money(rupees(paise(amount) - payments.reduce((s, p) => s + paise(p.amount), 0)))} to collect` : payments.length > 1 ? "Split" : data.accounts.find((a) => a.id === payments[0]?.cash_account_id)?.name;
+    feel("sold");
     toast(`${money(amount)} saved. ${how ?? "Free"}`, { id: "sold", duration: 4000, action: { label: "Undo", onClick: () => { const s = box.take(id); if (!s) return toast.error("Already sent. Open it from Today to cancel it."); setSlips((all) => [...all.filter((x) => !slipEmpty(x)), s]); setAt(others.filter((x) => !slipEmpty(x)).length); } } });
   }
   const payAll = (account: string) => finish(total ? [{ amount: total.toFixed(2), cash_account_id: account }] : []);
@@ -271,7 +273,7 @@ export function Till({ data, photos, correcting, filling }: { data: Counter; pho
     if (fixed)
       return (
         <div className="border-t border-line bg-surface p-3 pb-[max(0.75rem,var(--foot))] text-ink">
-          <p className="mb-2 text-sm text-soft">{fixed.sale_no}, {money(fixed.total)}{fixed.sold_at && `, ${new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" }).format(new Date(fixed.sold_at))}`}, sold by {fixed.by.split(" ")[0]}. The price stays as it is.</p>
+          <p className="mb-2 text-sm text-soft">{fixed.sale_no}, {money(fixed.total)}{fixed.sold_at && `, ${new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" }).format(new Date(fixed.sold_at))}`}, sold by {called(fixed.by)}. The price stays as it is.</p>
           <FieldError>{problem || error?.message}</FieldError>
           <div className="mt-2 grid grid-cols-[auto_1fr] gap-2"><button type="button" disabled={busy} onClick={() => void fill(true)} className={button("quiet", "min-h-14")}>No flowers</button><button type="button" disabled={busy || isEmpty(bunch)} onClick={() => void fill()} className={button("primary", "min-h-14")}>{busy ? "Saving" : "Save flowers"}</button></div>
         </div>

@@ -10,7 +10,9 @@
 - Selling carries on without signal once the selling screen is open: paid sales wait on that phone and send later. Everything else needs the internet, and opening the app fresh without it shows an offline page.
 - Sales waiting on a phone are only on that phone. Clearing the browser loses them. If someone else sells the last flowers first, the waiting sale is refused and has to be fixed by hand.
 - A quick sale leaves the stock too high until its flowers are added.
-- Hours come from "I am here" and handing over, not from a time clock.
+- Hours come from taps on Today (open, break, hand over, close), so they are only as right as those taps. Partners can correct them in Shop days; nobody is checked in automatically.
+- Taps on Today can be moved back to an earlier time the same day. Between midnight and closing after midnight, use the question Today asks, or Shop days.
+- Sounds need the phone's media volume. An iPhone on silent plays none. The choice for sounds and petals is kept on each phone.
 - Stock cost is averaged in the order purchases are typed in, not by date. When catching up on old entries, go in date order.
 - A cancelled purchase is treated as money returned to whoever paid. There are no supplier credit notes.
 - A month's profit is complete only after payroll is confirmed and rent recorded. The app reminds you but does not guess.

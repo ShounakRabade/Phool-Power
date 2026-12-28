@@ -1,6 +1,6 @@
 # Phool Power
 
-The till and working book for a two-partner flower shop: bouquets drawn as you build them, bargaining, rush-hour selling that works without signal, stock by batch, market trips, turns at the counter, expenses, payroll, partner money, daily closing and reports. It runs in the browser and installs on a phone like an app.
+The till and working book for a two-partner flower shop: bouquets drawn as you build them, bargaining, rush-hour selling that works without signal, stock by batch, market trips, opening hours, turns and breaks at the counter, expenses, payroll, partner money, daily closing and reports. It runs in the browser and installs on a phone like an app.
 
 Live at https://phool-power.vercel.app (invited people only, there is no registration).
 

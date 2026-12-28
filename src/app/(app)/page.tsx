@@ -1,13 +1,12 @@
 import clsx from "clsx";
 import { BookOpen, ChevronRight, ClipboardCheck, Flower2, HandCoins, ReceiptIndianRupee, ShoppingBasket, Sprout, Trash2, Truck, Zap, type LucideIcon } from "lucide-react";
 import Link from "next/link";
-import { AtCounter } from "@/components/at-counter";
 import { DailyBars } from "@/components/bars";
-import { DayShelf } from "@/components/day-shelf";
 import { SetupProgress } from "@/components/setup-progress";
-import { button, Figures, Notice, Section } from "@/components/ui";
+import { ShopDay } from "@/components/shop-day";
+import { button, Figures, Section } from "@/components/ui";
 import { counter, floor, must } from "@/lib/data";
-import { addDays, money, monthName, shortDate, weekday } from "@/lib/format";
+import { addDays, money, monthName, shortDate } from "@/lib/format";
 import type { SetupStatus } from "@/lib/setup";
 import type { Counter, Dashboard, SaleCard } from "@/lib/types";
 
@@ -24,10 +23,8 @@ export default async function Today() {
   const tasks = todo(till, books);
   return (
     <>
-      <DayShelf sales={sales} till={till} heading={weekday(t)} />
+      <ShopDay sales={sales} till={till} start={new Date().getTime()} />
       <div className="mt-4 space-y-4">
-        {till.closed && <Notice tone="info" action={till.boss ? <Link href="/days" className={button("quiet")}>Shop days</Link> : undefined}><strong>The shop is closed today.</strong> {till.closed !== "Closed today" && `${till.closed}. `}You can still log a sale.</Notice>}
-        <AtCounter till={till} />
         <nav aria-label="Log something" className="grid grid-cols-4 gap-2">
           {(till.boss ? [["/trips/new", ShoppingBasket, "Bought stock"], ["/expenses?add", ReceiptIndianRupee, "Paid a bill"], ["/inventory", Trash2, "Threw flowers"], ["/closing", ClipboardCheck, "Count cash"]] as const : [["/sales/new?quick", Zap, "Quick sale"], ["/sales/open", HandCoins, "Collect money"], ["/inventory", Trash2, "Threw flowers"], ["/guide", BookOpen, "Guide"]] as const).map(([href, Icon, label]) => <Link key={href} href={href} className="press panel flex min-h-20 flex-col items-center justify-center gap-1.5 px-1 py-2.5 text-center text-[0.8125rem] font-semibold leading-tight hover:border-field"><Icon className="size-6 text-rani" strokeWidth={1.75} aria-hidden="true" />{label}</Link>)}
         </nav>

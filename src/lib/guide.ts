@@ -14,7 +14,7 @@ export type Area = (typeof areas)[number];
 export const topics: Topic[] = [
   // ------------------------------------------------------------ selling
   { id: "sell", all: true, area: "Selling", title: "Log a sale", words: "new sale bouquet pay cash upi customer", go: { href: "/sales/new", label: "Open Sell" },
-    steps: ["Tap *Sell*, the pink button.", "Tap the bouquet you sold.", "Tap how they paid: Cash, UPI Atharva or UPI Trinetra. That saves it."], tip: "Tapped the wrong thing? *Undo* stays on the screen for four seconds." },
+    steps: ["Tap *Sell*, the pink button.", "Tap the bouquet you sold.", "Tap how they paid: Cash, or whose UPI it came to. That saves it."], tip: "Tapped the wrong thing? *Undo* stays on the screen for four seconds." },
   { id: "build", all: true, area: "Selling", title: "Sell a bouquet that is not in the list", words: "custom new design build flowers wrap save", go: { href: "/sales/new", label: "Open Sell" },
     steps: ["In Sell, open *Flowers* and tap each flower once for every stem.", "Open *Wraps* and tap the paper and ribbon.", "Check the price on the paper tag, then tap how they paid."], tip: "Tap the price tag and switch on *Keep this design* to have it ready as one tap next time." },
   { id: "bargain", all: true, area: "Selling", title: "Change the price after bargaining", words: "discount less price deal lower", go: { href: "/sales/new", label: "Open Sell" },
@@ -49,16 +49,24 @@ export const topics: Topic[] = [
     steps: ["Tap the bucket, then *Count, price and history*.", "Tap *Edit* and fill in *Warn me at*.", "Today then tells you when it is running low."] },
 
   // ------------------------------------------------------------ every day
-  { id: "open", all: true, area: "Every day", title: "Open the shop", words: "start morning here shift hours", go: { href: "/", label: "Open Today" },
-    steps: ["On Today tap *I am here*.", "Look at *Needs doing* and clear what is marked in yellow.", "Tap *Sell* when the first customer comes."] },
+  { id: "open", all: true, area: "Every day", title: "Open the shop", words: "start morning here shift hours shutter time", go: { href: "/", label: "Open Today" },
+    steps: ["On Today tap *Open the shop*. The shutter goes up and your hours start.", "Look at *Needs doing* and clear what is marked in yellow.", "Tap *Sell* when the first customer comes."], tip: "Opened a while ago? Tap *Someone else, or an earlier time* and set when it really was." },
   { id: "handover", all: true, area: "Every day", title: "Hand the shop to someone else", words: "turn shift change partner leave", go: { href: "/", label: "Open Today" },
-    steps: ["On Today tap the button that says Hand to and their name.", "For two people at once, tap *Change* and pick both.", "When everyone goes, tap *Change*, untick everyone and tap *Everyone has left*."] },
+    steps: ["On Today tap the button that says Hand to and their name. That is all.", "For two people at once, tap *Someone else* and pick both.", "Did it half an hour ago? Tap *It happened earlier* first and set the time."], tip: "The arc on Today shows who kept the shop, in their own colour." },
+  { id: "break", all: true, area: "Every day", title: "Take a tea, lunch or dinner break", words: "rest food eat away out pause chai", go: { href: "/", label: "Open Today" },
+    steps: ["On Today tap *Break*.", "Tap *Tea*, *Lunch*, *Dinner* or *Out*. The clock on your hours stops.", "When you return, tap the dark button that says Back."], tip: "Breaks are left out of the hours worked. A partner can correct one later in Shop days." },
+  { id: "shut", all: true, area: "Every day", title: "Close the shop at night", words: "end leave home lock shutter closing time", go: { href: "/", label: "Open Today" },
+    steps: ["On Today tap *Close the shop*.", "Check the hours, then tap *Close now*. If you left earlier, pick the time first.", "A partner can then tap *Count the cash*, or *Share the day* to send the figures."] },
+  { id: "hours", area: "Every day", title: "Change the opening hours", words: "time timing open close 9 11 late early", go: { href: "/settings", label: "Open Settings" },
+    steps: ["Open *Settings* and tap *Change* under Opening hours.", "Drag the two flowers round the ring, or tap a time and type it.", "Tap *Save hours*."], tip: "Only one day is different? Open that day in *Shop days* and change it there." },
+  { id: "fix-hours", area: "Every day", title: "Correct someone's hours or a break", words: "wrong time forgot shift edit attendance", go: { href: "/days", label: "Open Shop days" },
+    steps: ["Open *Shop days* and tap the day.", "Tap the pencil next to the name, or tap a break.", "Move the flowers on the ring, then tap *Save hours* or *Save break*."] },
   { id: "log", area: "Every day", title: "See everything that happened on a day", words: "daily log history diary away missed yesterday", go: { href: "/log", label: "Open the day log" },
     steps: ["Open *Day log*. It lists sales, stock, spending and hours in the order they happened.", "Use the arrows for other days.", "Tap any line to open it and correct it."], tip: "Start here after a day off." },
   { id: "close", area: "Every day", title: "Count the cash and close the day", words: "closing drawer night cash count end", go: { href: "/closing", label: "Open Daily closing" },
     steps: ["Finish the quick sales first, if there are any.", "Open *Daily closing* and tap each note as you count it, or tap *Type the total instead*.", "If it does not match, say why.", "Tap *Close the day*."], tip: "Closing locks the day. Do it after the last sale." },
   { id: "turns", area: "Every day", title: "Plan whose turn it is, or mark a holiday", words: "calendar days closed off schedule holiday", go: { href: "/days", label: "Open Shop days" },
-    steps: ["Open *Shop days*.", "Tap *Plan turns* to fill the month, or tap one day to change it.", "On a day the shop stays shut, mark it closed and pick the reason."] },
+    steps: ["Open *Shop days*.", "Tap *Plan turns* to fill the month, or tap one day to change it.", "Sharing a day? Pick who starts, then tap *Someone takes over later* and set the time.", "On a day the shop stays shut, mark it closed and pick the reason."] },
 
   // ------------------------------------------------------------ money
   { id: "expense", area: "Money", title: "Record a cost, like rent or electricity", words: "expense bill spend paid rent fuel tea", go: { href: "/expenses?add", label: "Add an expense" },
@@ -82,6 +90,11 @@ export const topics: Topic[] = [
   { id: "salary", area: "People", title: "Mark attendance and pay a salary", words: "payroll employee wage advance absent", go: { href: "/payroll", label: "Open Payroll" },
     steps: ["Mark who came on Attendance each day.", "At month end open *Payroll* and tap *Confirm salary*.", "Tap *Pay salary* when you pay it."], tip: "Money given early goes in as *Give advance*, so it comes off the next salary." },
 
+  { id: "name", all: true, area: "People", title: "Change your name in the app", words: "username rename display call", go: { href: "/more", label: "Open More" },
+    steps: ["Open *More* and tap *Change your name*.", "Type what everyone should see, then tap *Save name*."], tip: "Your sign-in email stays the same. A partner's UPI button takes the new name too." },
+  { id: "feel", all: true, area: "People", title: "Turn sounds or petals off", words: "noise music animation mute silent click", go: { href: "/more", label: "Open More" },
+    steps: ["Open *More* and find *Sounds and petals*.", "Tap *Sounds* or *Petals* to switch it."], tip: "The choice is kept on this phone only. An iPhone on silent makes no sound anyway." },
+
   // ------------------------------------------------------------ something is wrong
   { id: "rush", all: true, urgent: true, area: "When something goes wrong", title: "Too many customers, no time to log", words: "rush busy crowd fast quick", go: { href: "/sales/new?quick", label: "Log just the amount" },
     steps: ["In Sell tap *Just the amount*.", "Type what they paid and tap how. Two seconds each.", "Add the flowers later from *To finish*."] },
@@ -95,6 +108,8 @@ export const topics: Topic[] = [
     steps: ["Look through the day log for a sale marked Cash that was paid by UPI, or the other way round. Correct it.", "Check for cash you paid out and did not record, like tea or an auto.", "Still off? Close the day with the real count and write what you think happened."] },
   { id: "forgot-day", urgent: true, area: "When something goes wrong", title: "Yesterday was not closed", words: "forgot closing unclosed previous day", go: { href: "/closing", label: "Open Daily closing" },
     steps: ["Open *Daily closing* and tap the arrow before the date, to go back one day.", "Count what was in the drawer before today's sales.", "Close it. You can keep selling today meanwhile."] },
+  { id: "left-open", all: true, urgent: true, area: "When something goes wrong", title: "Nobody closed the shop last night", words: "forgot close open hours left yesterday", go: { href: "/", label: "Open Today" },
+    steps: ["Open Today. It asks when the shop shut.", "Tap the usual time, or *Another time* to set it.", "Then open the shop as usual."] },
   { id: "day-closed", urgent: true, area: "When something goes wrong", title: "It says the day is closed", words: "locked reopen closed cannot save", go: { href: "/closing", label: "Open Daily closing" },
     steps: ["Use today's date if you can.", "If it really belongs to that day, open *Daily closing* and go to it.", "Tap *Reopen this day*, add the entry, then count and close it again."] },
   { id: "phone", all: true, urgent: true, area: "When something goes wrong", title: "Phone lost, broken or out of battery", words: "battery lost phone stolen another device", steps: ["Sign in on any other phone or computer at phool-power.vercel.app. Everything that was sent is there.", "Sales still waiting on the old phone send themselves when it is switched on again with internet.", "If a phone is lost, change your password under More at once."] },
@@ -103,7 +118,7 @@ export const topics: Topic[] = [
 
 /** What the ? shows first, for the screen it was opened from. The longest matching address wins. */
 export const screens: { path: string; name: string; about: string; topics: string[] }[] = [
-  { path: "/", name: "Today", about: "Every bouquet sold today, who is at the counter, and what still needs doing.", topics: ["open", "handover", "wrong-sale", "log"] },
+  { path: "/", name: "Today", about: "Every bouquet sold today, who is at the counter, and what still needs doing. The flower on the arc is the time now.", topics: ["open", "break", "handover", "shut", "wrong-sale", "log"] },
   { path: "/sales/new", name: "Sell", about: "Tap what you sold, then how they paid. That is the whole sale.", topics: ["sell", "build", "bargain", "many", "rush", "split", "past-sale"] },
   { path: "/sales/open", name: "To finish", about: "Money people still owe, and quick sales that need their flowers.", topics: ["collect", "fill"] },
   { path: "/sales", name: "Sales", about: "Every sale by date. Tap one to correct it, cancel it or collect a balance.", topics: ["wrong-sale", "collect", "past-sale"] },
@@ -119,20 +134,21 @@ export const screens: { path: string; name: string; about: string; topics: strin
   { path: "/expenses", name: "Expenses", about: "Running costs such as rent, fuel and electricity. Not flowers, not salaries.", topics: ["expense", "own-money"] },
   { path: "/partners", name: "Partners", about: "What each of you put in, spent and took out. Separate from the shop's profit.", topics: ["own-money", "capital", "share"] },
   { path: "/reports", name: "Reports", about: "Every figure as a table you can download.", topics: ["reports", "profit"] },
-  { path: "/days", name: "Shop days", about: "Whose turn it is, how long each of you worked and when the shop is shut.", topics: ["turns", "handover"] },
+  { path: "/days", name: "Shop days", about: "Whose turn it is, how long each of you worked and when the shop is shut.", topics: ["turns", "fix-hours", "hours", "left-open"] },
   { path: "/employees", name: "Employees", about: "Your team, how they are paid and what they have received.", topics: ["salary", "worker"] },
   { path: "/attendance", name: "Attendance", about: "Who came to work. Payroll is worked out from this.", topics: ["salary"] },
   { path: "/payroll", name: "Payroll", about: "Each month's salaries, worked out from attendance.", topics: ["salary"] },
   { path: "/settings/accounts", name: "Accounts", about: "Where the shop's money sits: the drawer, each UPI and the bank.", topics: ["move", "cash-off"] },
-  { path: "/settings", name: "Settings", about: "Shop details, who can sign in, and the lowest price for bargaining.", topics: ["worker", "bargain", "password"] },
+  { path: "/settings", name: "Settings", about: "Shop details, who can sign in, and the lowest price for bargaining.", topics: ["hours", "worker", "name", "password"] },
   { path: "/setup", name: "Set up the shop", about: "The few things to fill in once, before the figures can be right.", topics: ["capital", "new-item", "stock-in"] },
-  { path: "/more", name: "More", about: "Every other screen, grouped by job.", topics: ["log", "close", "expense"] },
+  { path: "/more", name: "More", about: "Every other screen, grouped by job.", topics: ["name", "feel", "log", "close"] },
 ];
 export const screenFor = (path: string) => screens.filter((s) => path === s.path || (s.path !== "/" && path.startsWith(`${s.path}/`))).sort((a, b) => b.path.length - a.path.length)[0];
 
-/** Six short sessions. Each one is real work in the real app, so nothing has to be cleaned up afterwards. */
+/** A few short sessions. Each one is real work in the real app, so nothing has to be cleaned up afterwards. */
 export const lessons: { id: string; title: string; about: string; topics: string[]; all?: boolean }[] = [
   { id: "sell", all: true, title: "Sell with your eyes on the customer", about: "Log every sale the moment it happens.", topics: ["sell", "bargain", "wrong-sale"] },
+  { id: "hours", all: true, title: "Open, rest, close", about: "Four taps a day keep everyone's hours right.", topics: ["open", "break", "handover", "shut"] },
   { id: "rush", all: true, title: "Handle a rush", about: "Several customers, or only the amount.", topics: ["many", "rush", "fill", "offline"] },
   { id: "stock", title: "Fill the buckets", about: "Record one market trip from start to finish.", topics: ["stock-in", "new-item"] },
   { id: "fresh", all: true, title: "Look after the flowers", about: "Sell the old ones first and log what you throw out.", topics: ["fresh", "waste"] },

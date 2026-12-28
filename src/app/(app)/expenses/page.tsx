@@ -4,7 +4,7 @@ import { RangePicker } from "@/components/range-picker";
 import { button, Empty, PageHeader, Rows, Section, Tabs, Tag } from "@/components/ui";
 import { accounts, fileUrls, must, partners, settings, shop } from "@/lib/data";
 import { dateField, paidFromField, reasonField, strings } from "@/lib/fields";
-import { dayOf, longDate, money, monthName, monthStart, shortDate, today } from "@/lib/format";
+import { called, dayOf, longDate, money, monthName, monthStart, shortDate, today } from "@/lib/format";
 import { describeRange, readRange } from "@/lib/range";
 
 export const metadata = { title: "Expenses" };
@@ -57,7 +57,7 @@ export default async function Expenses({ searchParams }: { searchParams: Promise
           <Rows empty={<Empty title={unpaid ? "No unpaid bills" : cancelled ? "No cancelled expenses" : "No expenses in these dates"} action={q.status ? undefined : add} />}
             rows={rows.map((e) => ({
               key: e.id, faded: cancelled, title: e.description,
-              meta: <>{e.category.name}, {shortDate(e.expense_date)}, {e.expense_no}. {e.payment_status === "unpaid" ? "Not paid" : `Paid from ${e.account?.name ?? `${e.partner?.full_name.split(" ")[0]}'s own money`}`}. By {e.by.full_name.split(" ")[0]}{dayOf(e.entered_at) !== e.expense_date ? `, entered ${shortDate(dayOf(e.entered_at))}` : ""}.{e.cancel_reason ? ` ${e.cancel_reason}.` : ""}{e.receipt_path && urls[e.receipt_path] && <> <a href={urls[e.receipt_path]} target="_blank" rel="noreferrer" className={button("link", "text-sm")}>Receipt</a></>}</>,
+              meta: <>{e.category.name}, {shortDate(e.expense_date)}, {e.expense_no}. {e.payment_status === "unpaid" ? "Not paid" : `Paid from ${e.account?.name ?? `${called(e.partner?.full_name)}'s own money`}`}. By {called(e.by.full_name)}{dayOf(e.entered_at) !== e.expense_date ? `, entered ${shortDate(dayOf(e.entered_at))}` : ""}.{e.cancel_reason ? ` ${e.cancel_reason}.` : ""}{e.receipt_path && urls[e.receipt_path] && <> <a href={urls[e.receipt_path]} target="_blank" rel="noreferrer" className={button("link", "text-sm")}>Receipt</a></>}</>,
               value: money(e.amount), sub: e.payment_status === "unpaid" && !cancelled ? <Tag tone="warn">Unpaid</Tag> : undefined,
               actions: cancelled ? undefined : (
                 <>

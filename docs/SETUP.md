@@ -27,7 +27,7 @@ Only emails on a private list can have an account. The list has four kinds of se
 
    ```sql
    insert into private.member_access (member_id, email)
-   select id, 'their-email@example.com' from public.members where full_name like 'Trinetra%';
+   select id, 'their-email@example.com' from public.partners where slot = 2; -- slot 1 or 2, one for each partner
    ```
 
 2. Supabase, Authentication, Users, Add user, Create new user. Enter the same email and a password of 10 characters or more, and tick Auto Confirm User. The person should type the password themselves.

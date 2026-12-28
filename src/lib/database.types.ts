@@ -3,25 +3,7 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "graphql_public": {
-          Tables: {
-            [_ in never]: never
-          }
-          Views: {
-            [_ in never]: never
-          }
-          Functions: {
-            "graphql":
-{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
-                           }
-          }
-          Enums: {
-            [_ in never]: never
-          }
-          CompositeTypes: {
-            [_ in never]: never
-          }
-        },"public": {
+  "public": {
           Tables: {
             "audit_logs": {
                   Row: {
@@ -149,14 +131,14 @@ isOneToOne: false
                   ]
                 },"business_settings": {
                   Row: {
-                    "address": string | null,"business_name": string,"commencement_date": string,"created_at": string,"currency": string,"gstin": string | null,"id": boolean,"min_margin_pct": number,"phone": string | null,"skipped_setup_steps": (string)[],"timezone": string,"updated_at": string
+                    "address": string | null,"business_name": string,"closes_at": string,"commencement_date": string,"created_at": string,"currency": string,"gstin": string | null,"id": boolean,"min_margin_pct": number,"opens_at": string,"phone": string | null,"skipped_setup_steps": (string)[],"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"business_name"?: string,"commencement_date": string,"created_at"?: string,"currency"?: string,"gstin"?: string | null,"id"?: boolean,"min_margin_pct"?: number,"phone"?: string | null,"skipped_setup_steps"?: (string)[],"timezone"?: string,"updated_at"?: string
+                    "address"?: string | null,"business_name"?: string,"closes_at"?: string,"commencement_date": string,"created_at"?: string,"currency"?: string,"gstin"?: string | null,"id"?: boolean,"min_margin_pct"?: number,"opens_at"?: string,"phone"?: string | null,"skipped_setup_steps"?: (string)[],"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"business_name"?: string,"commencement_date"?: string,"created_at"?: string,"currency"?: string,"gstin"?: string | null,"id"?: boolean,"min_margin_pct"?: number,"phone"?: string | null,"skipped_setup_steps"?: (string)[],"timezone"?: string,"updated_at"?: string
+                    "address"?: string | null,"business_name"?: string,"closes_at"?: string,"commencement_date"?: string,"created_at"?: string,"currency"?: string,"gstin"?: string | null,"id"?: boolean,"min_margin_pct"?: number,"opens_at"?: string,"phone"?: string | null,"skipped_setup_steps"?: (string)[],"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -799,14 +781,14 @@ isOneToOne: false
                   ]
                 },"partners": {
                   Row: {
-                    "created_at": string,"full_name": string,"id": string,"ownership_pct": number,"phone": string | null,"slot": number,"updated_at": string
+                    "created_at": string,"full_name": string,"id": string,"legal_name": string | null,"ownership_pct": number,"phone": string | null,"slot": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"full_name": string,"id"?: string,"ownership_pct": number,"phone"?: string | null,"slot": number,"updated_at"?: string
+                    "created_at"?: string,"full_name": string,"id"?: string,"legal_name"?: string | null,"ownership_pct": number,"phone"?: string | null,"slot": number,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"full_name"?: string,"id"?: string,"ownership_pct"?: number,"phone"?: string | null,"slot"?: number,"updated_at"?: string
+                    "created_at"?: string,"full_name"?: string,"id"?: string,"legal_name"?: string | null,"ownership_pct"?: number,"phone"?: string | null,"slot"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -1271,6 +1253,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"shift_breaks": {
+                  Row: {
+                    "ended_at": string | null,"entered_by": string,"id": string,"kind": string,"shift_id": string,"started_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ended_at"?: string | null,"entered_by": string,"id"?: string,"kind": string,"shift_id": string,"started_at"?: string
+                  }
+                  Update: {
+                    "ended_at"?: string | null,"entered_by"?: string,"id"?: string,"kind"?: string,"shift_id"?: string,"started_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shift_breaks_entered_by_fkey"
+      columns: ["entered_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shift_breaks_shift_id_fkey"
+      columns: ["shift_id"]
+isOneToOne: false
+      referencedRelation: "shifts"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"shifts": {
                   Row: {
                     "ended_at": string | null,"entered_by": string,"id": string,"member_id": string,"started_at": string
@@ -1299,19 +1307,25 @@ isOneToOne: false
                   ]
                 },"shop_days": {
                   Row: {
-                    "day": string,"is_closed": boolean,"keeper_id": string | null,"reason": string | null,"updated_at": string,"updated_by": string
+                    "closes_at": string | null,"day": string,"is_closed": boolean,"keeper_id": string | null,"opens_at": string | null,"reason": string | null,"second_id": string | null,"swap_at": string | null,"updated_at": string,"updated_by": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "day": string,"is_closed"?: boolean,"keeper_id"?: string | null,"reason"?: string | null,"updated_at"?: string,"updated_by": string
+                    "closes_at"?: string | null,"day": string,"is_closed"?: boolean,"keeper_id"?: string | null,"opens_at"?: string | null,"reason"?: string | null,"second_id"?: string | null,"swap_at"?: string | null,"updated_at"?: string,"updated_by": string
                   }
                   Update: {
-                    "day"?: string,"is_closed"?: boolean,"keeper_id"?: string | null,"reason"?: string | null,"updated_at"?: string,"updated_by"?: string
+                    "closes_at"?: string | null,"day"?: string,"is_closed"?: boolean,"keeper_id"?: string | null,"opens_at"?: string | null,"reason"?: string | null,"second_id"?: string | null,"swap_at"?: string | null,"updated_at"?: string,"updated_by"?: string
                   }
                   Relationships: [
                     {
       foreignKeyName: "shop_days_keeper_id_fkey"
       columns: ["keeper_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shop_days_second_id_fkey"
+      columns: ["second_id"]
 isOneToOne: false
       referencedRelation: "members"
       referencedColumns: ["id"]
@@ -1651,6 +1665,9 @@ isOneToOne: false
 "close_day":
 { Args: { "p": Json }; Returns: string
                            },
+"close_earlier":
+{ Args: { "p": Json }; Returns: string
+                           },
 "collect_payment":
 { Args: { "p": Json }; Returns: string
                            },
@@ -1674,6 +1691,9 @@ isOneToOne: false
                            },
 "day_summary":
 { Args: { "p_date": string }; Returns: Json
+                           },
+"fix_break":
+{ Args: { "p": Json }; Returns: string
                            },
 "fix_shift":
 { Args: { "p": Json }; Returns: string
@@ -1761,6 +1781,9 @@ isOneToOne: false
 "set_counter":
 { Args: { "p": Json }; Returns: string
                            },
+"set_my_name":
+{ Args: { "p": Json }; Returns: string
+                           },
 "set_shop_days":
 { Args: { "p": Json }; Returns: string
                            },
@@ -1769,6 +1792,9 @@ isOneToOne: false
                            },
 "shelf":
 { Args: { "p_date": string }; Returns: Json
+                           },
+"take_break":
+{ Args: { "p": Json }; Returns: string
                            },
 "transfer_cash":
 { Args: { "p": Json }; Returns: string
@@ -1898,11 +1924,7 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "graphql_public": {
-          Enums: {
-            
-          }
-        },"public": {
+  "public": {
           Enums: {
             
           }

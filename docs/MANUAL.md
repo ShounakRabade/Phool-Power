@@ -8,7 +8,7 @@ Tap **?** at the top of any screen (on a computer, Help with this screen). It op
 
 ## Today
 
-The day's bouquets stand on a shelf with their prices. Tap one to see it, collect money, correct it or cancel it. Below are who is at the counter, four shortcuts (Bought stock, Paid a bill, Threw flowers, Count cash) and the few things that need doing.
+The sky follows the hour, and the marigold on the arc is the time now, between opening and closing. The coloured stretch behind it shows who kept the shop, with their breaks left white. The day's bouquets stand on a shelf below with their prices. Tap one to see it, collect money, correct it or cancel it. Below are who is at the counter, four shortcuts (Bought stock, Paid a bill, Threw flowers, Count cash) and the few things that need doing.
 
 ## Day log
 
@@ -17,7 +17,7 @@ Open it from Today or More. It lists everything recorded on a day, in order: sal
 ## Sell
 
 1. **Tap a design**, or tap flowers and wraps and watch the bouquet grow. **Same as last** repeats the previous one.
-2. **Tap Cash, UPI Atharva or UPI Trinetra.** That is the whole sale. The bouquet leaves, the next customer is ready, and **Undo** stays for four seconds.
+2. **Tap Cash, or whose UPI it came to.** That is the whole sale. The bouquet leaves, the next customer is ready, and **Undo** stays for four seconds.
 
 **Bargaining.** Tap the price tag. Slide, tap a round price or type what you agreed. It shows how much you gave away and warns you below what the flowers cost. Set a lowest margin under Settings, Bargaining.
 
@@ -51,7 +51,20 @@ A trip or purchase cannot be cancelled once its stock has been used.
 
 ## Who keeps the shop
 
-**I am here** on Today starts your hours; **Hand to** passes the counter over. **Shop days** shows a calendar: a filled name kept the shop, a dashed name is planned. **Plan turns** fills the month. Tap a day to change it, mark it closed, or add hours someone forgot. Closing the shop for a day does not stop you recording something on it.
+Four taps on Today keep everyone's hours:
+
+- **Open the shop** rolls the shutter up and starts your hours. **Someone else, or an earlier time** is there when you forgot.
+- **Break** then Tea, Lunch, Dinner or Out stops the clock. **Back from lunch** starts it again. Breaks are left out of the hours worked.
+- **Hand to** passes the counter to the other partner.
+- **Close the shop** ends the day, shows the hours, and offers to count the cash and **Share the day**.
+
+Done something earlier than you tapped it? **It happened earlier** sets the time for your next tap. If nobody closed the shop, Today asks when it shut the next morning.
+
+**Shop days** shows a calendar: a filled name kept the shop, a dashed name is planned. **Plan turns** fills the month. Tap a day to change whose turn it is, let **someone take over later**, give that day its own opening hours, mark it closed, or correct hours and breaks. **Hours this month** compares what each person has put in.
+
+The usual opening hours, 9 am to 11 pm to begin with, are under Settings, **Opening hours**. Drag the two flowers round the ring, or tap a time to type it.
+
+**Change your name** and the switches for **Sounds** and **Petals** are under More. Closing the shop for a day does not stop you recording something on it.
 
 ## Insights
 

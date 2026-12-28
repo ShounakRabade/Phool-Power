@@ -2,7 +2,7 @@ import type { Stem as Drawn } from "@/lib/flora";
 
 export type Stem = Drawn & { unit: string };
 export type AccountOption = { id: string; name: string; kind: "cash" | "upi" | "bank" | "other"; balance: number; is_active: boolean; at_counter: boolean };
-export type PartnerOption = { id: string; slot: number; full_name: string; phone?: string | null; ownership_pct?: number };
+export type PartnerOption = { id: string; slot: number; full_name: string; legal_name?: string | null; phone?: string | null; ownership_pct?: number };
 export type Freshness = "fresh" | "good" | "use_soon" | "near_expiry" | "expired" | "discarded" | "used" | "stable";
 export type Item = {
   id: string; name: string; category_id: string; category_name: string; category_kind: "flower" | "material"; stock_unit: string; shelf_life_days: number | null;
@@ -36,6 +36,13 @@ export type Dashboard = {
   due: { recurring_id: string; month: string; category_id: string; description: string; amount: number; due_on: string }[]; unclosed_yesterday: boolean;
 };
 
+/** Usual opening and closing, as "09:00". */
+export type Hours = { opens: string; closes: string };
+export type BreakKind = "tea" | "lunch" | "dinner" | "other";
+export type Pause = { id: string; kind: BreakKind; from: string; to: string | null };
+/** One stretch at the counter. Hours worked are the stretch less its breaks. */
+export type Turn = { id: string; who: string; from: string; to: string | null; breaks: Pause[] };
+
 // ---- the counter, as the database hands it over in one read
 export type Person = { id: string; name: string; role: "partner" | "admin" | "worker" };
 export type CounterBatch = { id: string; no: string; left: number; got: number; days: number | null; freshness: Freshness; received: string; checked: string | null };
@@ -46,6 +53,7 @@ export type CounterItem = {
 export type Design = { id: string; product_id: string; name: string; size: string; price: number; category: string; image_path: string | null; can_make: number | null; recipe: Stem[]; sold: number };
 export type Counter = {
   me: string; boss: boolean; today: string; opened: string; margin: number; closed: string | null; keeper: string | null; people: Person[]; here: { id: string; since: string }[];
+  clock: Hours; turns: Turn[]; second: string | null; swap_at: string | null; left_open: { day: string; closes: string } | null; pace: number | null;
   accounts: { id: string; name: string; kind: AccountOption["kind"]; at_counter: boolean }[]; items: CounterItem[]; designs: Design[]; sold: { count: number; total: number }; waiting: number; owed: number;
 };
 export type SaleCard = {

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Toaster } from "sonner";
+import { Feel } from "@/components/feel";
 import { InstallWorker } from "@/components/install-worker";
 import "./globals.css";
 
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {children}
         <Toaster position="top-center" offset={{ top: "calc(var(--top) + 16px)" }} mobileOffset={{ top: "calc(var(--top) + 10px)", left: 12, right: 12 }} toastOptions={{ style: { background: "#25151d", color: "#ffffff", border: 0, fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: "1rem" } }} />
         <InstallWorker />
+        <Feel />
       </body>
     </html>
   );

@@ -1,6 +1,6 @@
 # Partner guide: your first day
 
-For Atharva and Trinetra. About half an hour, best done together with your purchase bills beside you.
+For both partners. About half an hour, best done together with your purchase bills beside you.
 
 ## 1. Sign in
 
@@ -33,12 +33,13 @@ Stuck at any point? Tap **?** at the top of the screen you are on.
 
 | When | What | Takes |
 | --- | --- | --- |
-| Opening | Today, I am here | 1 tap |
+| Opening | Today, Open the shop | 1 tap |
+| Tea, lunch or dinner | Today, Break, then Back when you return | 3 taps |
 | Every sale | Sell: tap the bouquet, tap how they paid | 2 taps |
 | A rush | Just the amount, then how they paid. Flowers later | 3 or 4 taps |
 | Handing over | Today, Hand to the other partner | 1 tap |
 | After the market | Market trip: what you bought, and the fuel | 1 to 2 minutes |
-| Evening | Finish the quick sales, count the drawer, Daily closing | 5 minutes |
+| Evening | Finish the quick sales, Close the shop, count the cash | 5 minutes |
 | Once a week | Plan turns, look at Insights, take a backup | 10 minutes |
 | Month end | Confirm salaries, record rent, then allocate profit | 20 minutes |
 
@@ -46,6 +47,6 @@ Stuck at any point? Tap **?** at the top of the screen you are on.
 
 - **Money you put in is not a sale.** Use Partners, Add contribution.
 - **Paid from your own pocket?** Choose "your own money" under who paid. The shop then owes you, and Reimburse pays you back.
-- **UPI Atharva and UPI Trinetra are the shop's money**, wherever the QR code points. They show which account it landed in. Rename them under Settings, Accounts.
+- **The two UPI accounts are the shop's money**, wherever the QR code points. They carry your names in the app and follow when you change them under More.
 
 Made a mistake? Undo within four seconds, or correct or cancel it later. Nothing is lost, and nobody can quietly delete anything, including you.

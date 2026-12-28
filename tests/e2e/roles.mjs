@@ -31,13 +31,15 @@ await w.goto(`${base}/inventory`); await w.locator("main li button").filter({ ha
 for (const path of ["/money", "/partners", "/expenses", "/purchases", "/trips", "/closing", "/reports/fin_pnl", "/settings", "/setup", "/sales", "/employees", "/payroll", "/bouquets", "/customers", "/settings/history", "/log"]) { await w.goto(base + path); await w.waitForLoadState("networkidle"); assert.equal(new URL(w.url()).pathname, "/", `the worker can open ${path}`); }
 await w.goto(`${base}/guide`); await w.waitForLoadState("networkidle"); assert.equal(new URL(w.url()).pathname, "/guide"); assert(!/Pay a salary|Partner|market trip/i.test(await text(w)), "the worker's guide covers partner screens");
 const csv = await w.request.get(`${base}/reports/fin_pnl/csv?from=2026-12-04&to=${today}`); assert(!/csv/.test(csv.headers()["content-type"] ?? ""), "the worker can download reports");
+await w.goto(`${base}/`); await w.waitForLoadState("networkidle"); await w.getByRole("button", { name: "Break", exact: true }).click(); await w.getByRole("button", { name: "Tea", exact: true }).click(); await w.getByRole("button", { name: "Back from tea" }).click(); await w.getByText("Welcome back").waitFor(); assert(!/ahead of last|behind last/.test(await text(w)), "the worker sees how the shop is doing");
 await w.goto(`${base}/more`); await w.getByRole("button", { name: /Sign out/ }).last().click(); await w.waitForURL(/login/);
 console.log("ok the worker sells, sees the shelf and their own sales, and nothing else opens");
 
 const api = createClient(url, key, { auth: { persistSession: false } }); assert(!(await api.auth.signInWithPassword({ email: "worker@example.com", password })).error);
-for (const t of ["purchases", "expenses", "partners", "partner_overview", "journal_lines", "sale_overview", "inventory_batches", "item_overview", "employees", "payroll_items", "business_settings", "market_trips", "audit_logs", "members", "customers"]) { const { data, error } = await api.from(t).select("*").limit(1); assert(error || data.length === 0, `the worker can read ${t}`); }
-for (const [f, a] of [["dashboard", { p_from: today, p_to: today }], ["insights", { p_from: today, p_to: today }], ["record_expense", { p: {} }], ["record_trip", { p: {} }], ["save_member", { p: { request_id: randomUUID() } }], ["member_list", {}], ["close_day", { p: {} }], ["integrity_check", {}]]) assert((await api.rpc(f, a)).error, `the worker can call ${f}`);
+for (const t of ["purchases", "expenses", "partners", "partner_overview", "journal_lines", "sale_overview", "inventory_batches", "item_overview", "employees", "payroll_items", "business_settings", "market_trips", "shift_breaks", "audit_logs", "members", "customers"]) { const { data, error } = await api.from(t).select("*").limit(1); assert(error || data.length === 0, `the worker can read ${t}`); }
+for (const [f, a] of [["dashboard", { p_from: today, p_to: today }], ["insights", { p_from: today, p_to: today }], ["record_expense", { p: {} }], ["record_trip", { p: {} }], ["save_member", { p: { request_id: randomUUID() } }], ["member_list", {}], ["close_day", { p: {} }], ["integrity_check", {}], ["fix_shift", { p: { request_id: randomUUID() } }], ["fix_break", { p: { request_id: randomUUID() } }], ["set_shop_days", { p: { request_id: randomUUID(), from: today } }]]) assert((await api.rpc(f, a)).error, `the worker can call ${f}`);
 const { data: c, error } = await api.rpc("counter"); assert(!error, error?.message); assert(!/"(cost|value|floor)": ?[0-9]/.test(JSON.stringify(c)), "the till tells the worker what flowers cost");
+assert.equal(c.pace, null);
 console.log("ok the same holds straight at the API, costs included");
 
 const a = await enter("admin");
@@ -45,7 +47,7 @@ for (const path of ["/", "/money", "/partners", "/settings", "/settings/history"
 await a.goto(`${base}/settings`); assert.match(await text(a), /worker@example\.com/);
 for (const path of ["/", "/more", "/settings", "/days", "/trips/new", "/log", "/guide"]) { await a.goto(base + path); await a.waitForLoadState("networkidle"); assert(!/admin@example/.test(await text(a)), `${path} shows the admin's email`); }
 await a.goto(`${base}/trips/new`); await a.waitForLoadState("networkidle"); await a.locator("main button[aria-pressed]").filter({ hasText: "Red rose" }).click(); await a.getByText("Who went?").waitFor(); assert.equal(await a.getByRole("button", { name: "Admin", exact: true }).count(), 0, "the admin is offered for a market trip");
-await a.goto(`${base}/`); assert.equal(await a.getByRole("button", { name: "I am here" }).count(), 0, "the admin is offered the counter");
+await a.goto(`${base}/`); await a.waitForLoadState("networkidle"); await a.getByRole("button", { name: "Someone else" }).click(); await a.getByRole("dialog").getByRole("button", { name: "Paddy", exact: true }).waitFor(); assert.equal(await a.getByRole("dialog").getByRole("button", { name: "Admin", exact: true }).count(), 0, "the admin is offered the counter");
 console.log("ok the admin opens everything");
 
 // switching a worker off ends their access at once, even with a session still open
