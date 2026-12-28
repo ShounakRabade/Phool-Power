@@ -152,7 +152,7 @@ await step("an employee, attendance, an advance and payroll", async () => {
   await click("Pay salary"); await dialog().locator("select").first().selectOption({ index: 1 }); await dialog().getByLabel("Amount").fill("1000"); await done("Record payment", "Salary payment recorded");
 });
 await step("rent from the reminder, and an unpaid bill", async () => {
-  await go("/"); await page.getByRole("link", { name: /Shop rent/ }).first().click(); await dialog().waitFor(); await dialog().getByLabel("Paid from").selectOption({ label: (await dialog().getByLabel("Paid from").locator("option").allTextContents()).find((t) => /Trinetra/.test(t)) }); await done("Record expense", "Expense recorded");
+  await go("/"); await page.getByRole("link", { name: /Shop rent/ }).first().click(); await dialog().waitFor(); await dialog().getByLabel("Paid from").selectOption({ label: (await dialog().getByLabel("Paid from").locator("option").allTextContents()).find((t) => /Trinetra's own/.test(t)) }); await done("Record expense", "Expense recorded");
   await go("/expenses"); await click("Add expense"); await fill("Amount", "240"); await dialog().getByLabel("Category").selectOption({ index: 2 }); await fill("What for", "Electricity"); await dialog().getByLabel("Paid from").selectOption({ label: "Not paid yet" }); await done("Record expense", "Expense recorded");
   await go("/expenses?status=unpaid"); await click("Pay"); await dialog().getByLabel("Paid from").selectOption({ index: 1 }); await done("Record payment", "Bill paid");
 });
