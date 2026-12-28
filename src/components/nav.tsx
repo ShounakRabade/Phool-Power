@@ -1,75 +1,70 @@
 "use client";
 
 import clsx from "clsx";
-import { ClipboardList, Flower2, House, LayoutGrid, Plus, Users } from "lucide-react";
+import { LayoutGrid, LogOut, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Wordmark } from "@/components/brand";
 import { button } from "@/components/ui";
 import { signOut } from "@/lib/auth-actions";
-import { moreLinks } from "@/lib/links";
+import { groups, home, money, pending, stock, type NavLink } from "@/lib/links";
 
-const main = [
-  { href: "/", label: "Home", icon: House },
-  { href: "/sales", label: "Sales", icon: ClipboardList },
-  { href: "/inventory", label: "Inventory", icon: Flower2 },
-  { href: "/customers", label: "Customers", icon: Users },
-];
-const under = (path: string, href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
+const under = (path: string, href: string) => (href === "/" ? path === "/" : href === "/sales" ? path === href || /^\/sales\/[0-9a-f]{8}-/.test(path) : path === href || path.startsWith(`${href}/`));
 
-export function Sidebar({ name }: { name: string }) {
+export function Sidebar({ name, role }: { name: string; role: string }) {
   const path = usePathname();
-  const link = (href: string, label: string, Icon?: typeof House) => (
+  const worker = role === "worker";
+  const link = ({ href, label, icon: Icon }: NavLink) => (
     <li key={href}>
-      <Link href={href} aria-current={under(path, href) ? "page" : undefined} className={clsx("flex min-h-9 items-center gap-3 rounded-md px-3 font-medium", under(path, href) ? "bg-ivory text-forest" : "text-ivory/85 hover:bg-ivory/10")}>
-        {Icon && <Icon className="size-[1.1rem]" aria-hidden="true" />}{label}
+      <Link href={href} aria-current={under(path, href) ? "page" : undefined} className={clsx("flex min-h-9 items-center gap-2.5 rounded-md px-3 font-medium transition-colors", under(path, href) ? "bg-mist font-semibold text-ink" : "text-soft hover:bg-mist/70 hover:text-ink")}>
+        <Icon className={clsx("size-[1.125rem]", under(path, href) && "text-rani")} strokeWidth={1.75} aria-hidden="true" />{label}
       </Link>
     </li>
   );
   return (
-    <aside className="on-dark scroll-quiet fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto bg-forest px-4 py-6 text-ivory lg:flex">
-      <Link href="/" className="mb-7 px-3"><Wordmark className="text-[1.65rem]" /></Link>
-      <Link href="/sales/new" className={button("marigold", "mb-5 w-full")}><Plus className="size-4" aria-hidden="true" />New sale</Link>
+    <aside className="scroll-quiet fixed inset-y-0 left-0 z-30 hidden w-60 flex-col overflow-y-auto border-r border-line bg-surface px-4 py-6 lg:flex">
+      <Link href="/" className="mb-6 px-3"><Wordmark className="text-[1.75rem]" /></Link>
+      <Link href="/sales/new" className={button("primary", "mb-5 min-h-12 w-full")}><Plus className="size-5" aria-hidden="true" />Sell</Link>
       <nav aria-label="Main" className="flex-1">
-        <ul className="space-y-0.5">{main.map((m) => link(m.href, m.label, m.icon))}</ul>
-        {moreLinks.map((g) => (
+        <ul className="space-y-0.5">{(worker ? [home, stock, pending] : [home, stock, money]).map(link)}</ul>
+        {!worker && groups.map((g) => (
           <div key={g.title} className="mt-5">
-            <p className="px-3 pb-1 text-sm text-sage">{g.title}</p>
-            <ul className="space-y-0.5">{g.links.map((l) => link(l.href, l.label))}</ul>
+            <p className="px-3 pb-1 text-sm text-faint">{g.title}</p>
+            <ul className="space-y-0.5">{g.links.map(link)}</ul>
           </div>
         ))}
       </nav>
-      <div className="mt-6 border-t border-ivory/15 px-3 pt-4 text-sm">
-        <p className="truncate">{name}</p>
-        <form action={signOut}><button className="min-h-9 text-sage underline-offset-4 hover:underline">Sign out</button></form>
+      <div className="mt-6 flex items-center justify-between gap-2 border-t border-line pl-3 pt-3">
+        <span className="min-w-0"><span className="block truncate font-semibold">{name}</span><span className="block text-sm capitalize text-soft">{role}</span></span>
+        <form action={signOut}><button aria-label="Sign out" title="Sign out" className="press flex size-11 items-center justify-center rounded-md text-soft hover:bg-mist"><LogOut className="size-[1.125rem]" strokeWidth={1.75} /></button></form>
       </div>
     </aside>
   );
 }
 
-export function BottomNav() {
+export function BottomNav({ role }: { role: string }) {
   const path = usePathname();
-  if (path === "/sales/new") return null; // the till uses the whole screen
-  const more = !main.some((m) => under(path, m.href));
+  if (path === "/sales/new") return null; // selling uses the whole screen
+  const worker = role === "worker";
+  const more: NavLink = { href: "/more", label: worker ? "You" : "More", about: "", icon: LayoutGrid };
+  const tabs = [home, stock, worker ? pending : money];
+  const item = ({ href, label, icon: Icon }: NavLink) => {
+    const active = href === "/more" ? !tabs.some((m) => under(path, m.href)) : under(path, href);
+    return (
+      <li key={href}>
+        <Link href={href} aria-current={active ? "page" : undefined} className={clsx("press flex h-16 flex-col items-center justify-center gap-1 text-[0.8125rem] font-semibold", active ? "text-rani" : "text-soft")}>
+          <Icon className="size-[1.375rem]" strokeWidth={active ? 2 : 1.75} aria-hidden="true" />{label}
+        </Link>
+      </li>
+    );
+  };
   return (
-    <>
-      {["/", "/sales"].includes(path) && (
-        <Link href="/sales/new" className={button("marigold", "no-print fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] right-4 z-30 min-h-13 px-5 shadow-[0_4px_16px_rgb(35_53_42/0.22)] lg:hidden")}><Plus className="size-5" aria-hidden="true" />New sale</Link>
-      )}
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper pb-[env(safe-area-inset-bottom)] lg:hidden">
-        <ul className="mx-auto grid max-w-lg grid-cols-5">
-          {[...main, { href: "/more", label: "More", icon: LayoutGrid }].map(({ href, label, icon: Icon }) => {
-            const active = href === "/more" ? more : under(path, href);
-            return (
-              <li key={href}>
-                <Link href={href} aria-current={active ? "page" : undefined} className={clsx("flex h-16 flex-col items-center justify-center gap-1 text-[0.8125rem] font-semibold", active ? "text-green" : "text-soft")}>
-                  <span className={clsx("flex h-7 w-12 items-center justify-center rounded-full", active && "bg-leaf")}><Icon className="size-5" aria-hidden="true" /></span>{label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
-    </>
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <ul className="mx-auto grid max-w-lg grid-cols-5">
+        {item(tabs[0])}{item(tabs[1])}
+        <li className="flex justify-center"><Link href="/sales/new" className="press -mt-5 flex size-[4.25rem] flex-col items-center justify-center rounded-full border-4 border-canvas bg-rani font-semibold text-white"><Plus className="size-6" strokeWidth={2.25} aria-hidden="true" /><span className="text-sm leading-none">Sell</span></Link></li>
+        {item(tabs[2])}{item(more)}
+      </ul>
+    </nav>
   );
 }

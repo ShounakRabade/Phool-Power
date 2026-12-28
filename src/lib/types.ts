@@ -1,10 +1,13 @@
-export type AccountOption = { id: string; name: string; kind: "cash" | "upi" | "bank" | "other"; balance: number; is_active: boolean };
+import type { Stem as Drawn } from "@/lib/flora";
+
+export type Stem = Drawn & { unit: string };
+export type AccountOption = { id: string; name: string; kind: "cash" | "upi" | "bank" | "other"; balance: number; is_active: boolean; at_counter: boolean };
 export type PartnerOption = { id: string; slot: number; full_name: string; phone?: string | null; ownership_pct?: number };
 export type Freshness = "fresh" | "good" | "use_soon" | "near_expiry" | "expired" | "discarded" | "used" | "stable";
 export type Item = {
   id: string; name: string; category_id: string; category_name: string; category_kind: "flower" | "material"; stock_unit: string; shelf_life_days: number | null;
   low_stock_threshold: number; preferred_supplier_id: string | null; supplier_name: string | null; storage_notes: string | null; is_active: boolean;
-  on_hand: number; stock_value: number; avg_cost: number | null; usable: number; expired_quantity: number; next_expiry: string | null; last_purchase_date: string | null; is_low: boolean;
+  on_hand: number; stock_value: number; avg_cost: number | null; usable: number; expired_quantity: number; look: string | null; tint: string | null; sell_price: number | null; next_expiry: string | null; last_purchase_date: string | null; is_low: boolean;
 };
 export type Batch = {
   id: string; batch_no: string; item_id: string; item_name: string; item_kind: "flower" | "material"; stock_unit: string; supplier_name: string | null; received_on: string;
@@ -12,7 +15,7 @@ export type Batch = {
 };
 export type Size = {
   id: string; product_id: string; product_name: string; name: string; selling_price: number; category: string; image_path: string | null; is_active: boolean; product_active: boolean; sort: number;
-  recipe_id: string | null; material_cost: number | null; missing_cost: boolean; can_make: number | null; recipe: { item_id: string; name: string; unit: string; quantity: number }[];
+  recipe_id: string | null; material_cost: number | null; missing_cost: boolean; can_make: number | null; recipe: Stem[];
 };
 export type PartnerSummary = {
   id: string; slot: number; full_name: string; ownership_pct: number; contributed: number; withdrawn: number; paid_personally: number; reimbursed: number; reimbursement_due: number;
@@ -32,3 +35,29 @@ export type Dashboard = {
   bouquets_today: number; staff: number; partners: PartnerSummary[]; daily_revenue: { date: string; revenue: number }[];
   due: { recurring_id: string; month: string; category_id: string; description: string; amount: number; due_on: string }[]; unclosed_yesterday: boolean;
 };
+
+// ---- the counter, as the database hands it over in one read
+export type Person = { id: string; name: string; role: "partner" | "admin" | "worker" };
+export type CounterBatch = { id: string; no: string; left: number; got: number; days: number | null; freshness: Freshness; received: string; checked: string | null };
+export type CounterItem = {
+  id: string; name: string; category: string; kind: "flower" | "material"; look: string | null; tint: string | null; unit: string; usable: number; on_hand: number; low: boolean; threshold: number;
+  sell_price: number | null; cost: number | null; value: number | null; floor: number | null; batches: CounterBatch[];
+};
+export type Design = { id: string; product_id: string; name: string; size: string; price: number; category: string; image_path: string | null; can_make: number | null; recipe: Stem[]; sold: number };
+export type Counter = {
+  me: string; boss: boolean; today: string; opened: string; margin: number; closed: string | null; keeper: string | null; people: Person[]; here: { id: string; since: string }[];
+  accounts: { id: string; name: string; kind: AccountOption["kind"]; at_counter: boolean }[]; items: CounterItem[]; designs: Design[]; sold: { count: number; total: number }; waiting: number; owed: number;
+};
+export type SaleCard = {
+  id: string; sale_no: string; date: string; sold_at: string | null; total: number; owed: number; status: string; owed_by: string | null; needs_flowers: boolean; by: string; by_id: string; discount: number; late: boolean; paid_by: string[];
+  lines: { name: string; size: string | null; kind: "bouquet" | "custom" | "service" | "quick"; quantity: number; asked: number | null; price: number; stems: Stem[] }[];
+};
+export type Insights = {
+  pnl: Pnl; expenses: { name: string; amount: number }[];
+  flowers: (Look & { quantity: number; cost: number })[]; wasted: (Look & { quantity: number; cost: number })[];
+  designs: { name: string; quantity: number; revenue: number; profit: number; stems: Stem[] }[];
+  bargain: { lines: number; lowered: number; asked: number; got: number }; people: { id: string; name: string; sales: number; revenue: number; given_away: number }[];
+  shifts: { id: string; name: string; days: number; hours: number }[]; hours: { weekday: number; hour: number; sales: number; revenue: number }[];
+  collected: { name: string; kind: string; amount: number }[]; trips: { trips: number; goods: number; travel: number; km: number }; days: { days: number; closed: number; sold_on: number; sales: number };
+};
+type Look = { id: string; name: string; look: string | null; tint: string | null; category: string; kind: "flower" | "material"; unit: string };

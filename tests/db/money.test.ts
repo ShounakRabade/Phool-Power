@@ -92,13 +92,13 @@ describe("sales", () => {
     const { small } = await shop();
     const before = await one<{ balance: number }>("select balance from cash_accounts where kind = 'cash'");
     await sale([{ kind: "bouquet", size_id: small, quantity: 1, unit_price: 300 }], { payments: [{ amount: 100, cash_account_id: cash.cash }, { amount: 200, cash_account_id: cash.upi }] });
-    expect(await q("select kind, balance from cash_accounts where kind in ('cash','upi') order by kind")).toEqual([{ kind: "cash", balance: before.balance + 100 }, { kind: "upi", balance: 200 }]);
+    expect(await q("select kind, balance from cash_accounts where kind = 'cash' or name = 'UPI Atharva' order by kind")).toEqual([{ kind: "cash", balance: before.balance + 100 }, { kind: "upi", balance: 200 }]);
   });
 
   it("keeps unpaid balances apart from cash and collects them later", async () => {
     const { small } = await shop();
     const lines = [{ kind: "bouquet", size_id: small, quantity: 1, unit_price: 300 }];
-    await fails(() => sale(lines, { payments: [{ amount: 100, cash_account_id: cash.upi }] }), /Add the customer/);
+    await fails(() => sale(lines, { payments: [{ amount: 100, cash_account_id: cash.upi }] }), /who owes the balance/);
     const c = await customer();
     const id = await sale(lines, { customer_id: c, payments: [{ amount: 100, cash_account_id: cash.upi }] });
     expect(await saleRow(id)).toMatchObject({ payment_status: "partial" });
@@ -166,7 +166,7 @@ describe("sales", () => {
     expect(await stock(rose)).toMatchObject({ on_hand: 100, stock_value: 1000 });
     expect((await pnl(day(1), day(1))).revenue).toBe(300);
     expect((await pnl(day(3), day(3))).revenue).toBe(-300);
-    expect(await one("select balance from cash_accounts where kind = 'upi'")).toEqual({ balance: 300 });
+    expect(await one("select balance from cash_accounts where name = 'UPI Atharva'")).toEqual({ balance: 300 });
     await fails(() => rpc("cancel_sale", { sale_id: id, reason: "again please", date: day(3) }), /already cancelled/);
     const { r } = await one<{ r: { revenue: number }[] }>("select report('sales_daily', $1, $2) r", [day(0), day(5)]);
     expect(r.map((x) => x.revenue)).toEqual([300, -300]);
@@ -379,8 +379,8 @@ describe("dates and daily closing", () => {
     await capital(atharva.partner);
     await fails(() => rpc("change_commencement_date", { date: day(1), reason: "Opened later" }), /already entries from 4 Dec 2026/);
     await rpc("change_commencement_date", { date: "2026-12-01", reason: "Soft launch counted" });
-    expect(await one("select old_data, new_data, reason, partner_id from audit_logs where table_name = 'business_settings' and action = 'update'")).toEqual({
-      old_data: { commencement_date: "2026-12-04" }, new_data: { commencement_date: "2026-12-01" }, reason: "Soft launch counted", partner_id: atharva.partner });
+    expect(await one("select old_data, new_data, reason, member_id from audit_logs where table_name = 'business_settings' and action = 'update'")).toEqual({
+      old_data: { commencement_date: "2026-12-04" }, new_data: { commencement_date: "2026-12-01" }, reason: "Soft launch counted", member_id: atharva.partner });
   });
 
   it("closes with an explained difference, locks the day, and reopens with a reason", async () => {

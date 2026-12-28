@@ -14,7 +14,7 @@ type Bill = { id: string; category_id: string; description: string; amount: numb
 export default async function Expenses({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; status?: string; tab?: string; record?: string; month?: string }> }) {
   const [db, accts, owners, info, q] = await Promise.all([shop(), accounts(), partners(), settings(), searchParams]);
   const t = today(), range = readRange(q), unpaid = q.status === "unpaid", cancelled = q.status === "cancelled", regular = q.tab === "recurring";
-  let query = db.from("expenses").select("id, expense_no, expense_date, description, amount, payment_status, status, receipt_path, recurring_month, entered_at, cancel_reason, category:expense_categories(name), account:cash_accounts(name), partner:partners!partner_id(full_name), by:partners!entered_by(full_name)").eq("status", cancelled ? "cancelled" : "active").order("expense_date", { ascending: false }).order("entered_at", { ascending: false }).limit(500);
+  let query = db.from("expenses").select("id, expense_no, expense_date, description, amount, payment_status, status, receipt_path, recurring_month, entered_at, cancel_reason, category:expense_categories(name), account:cash_accounts(name), partner:partners!partner_id(full_name), by:members!entered_by(full_name)").eq("status", cancelled ? "cancelled" : "active").order("expense_date", { ascending: false }).order("entered_at", { ascending: false }).limit(500);
   query = unpaid ? query.eq("payment_status", "unpaid") : query.gte("expense_date", range.from).lte("expense_date", range.to);
   const [rows, categories, bills, due] = await Promise.all([
     must<E[]>(query),
@@ -62,7 +62,7 @@ export default async function Expenses({ searchParams }: { searchParams: Promise
                 <span className="flex shrink-0 flex-col gap-1 py-1.5 sm:flex-row">
                   {e.payment_status === "unpaid" && <FormButton className="min-h-10 px-3 text-sm" label="Pay" title={`Pay ${e.description}`} op="pay_expense" submit="Record payment" success="Bill paid" extra={{ expense_id: e.id }} initial={{ paid_on: t }} fields={[paidFromField(accts, owners), dateField("paid_on", "Date paid", e.expense_date, t)]} />}
                   <FormButton tone="quiet" className="min-h-10 px-3 text-sm" label="Edit" title="Edit expense" description="To change the amount, date or who paid, cancel this entry and add it again." op="update_expense_details" submit="Save changes" success="Changes saved" extra={{ expense_id: e.id }} initial={{ description: e.description, receipt_path: e.receipt_path ?? "" }} fields={[{ name: "description", label: "What for" }, { name: "receipt_path", label: "Receipt", type: "file", bucket: "receipts", optional: true }]} />
-                  <FormButton tone="danger" className="min-h-10 px-3 text-sm" label="Cancel" title={`Cancel ${e.expense_no}`} op="cancel_expense" danger submit="Cancel this expense" success="Expense cancelled" extra={{ expense_id: e.id }} initial={{ date: t }} fields={[reasonField, dateField("date", "Date cancelled", e.expense_date, t)]} />
+                  <FormButton tone="quiet" className="min-h-10 px-3 text-sm" label="Cancel" title={`Cancel ${e.expense_no}`} op="cancel_expense" danger submit="Cancel this expense" success="Expense cancelled" extra={{ expense_id: e.id }} initial={{ date: t }} fields={[reasonField, dateField("date", "Date cancelled", e.expense_date, t)]} />
                 </span>
               ),
             }))} />

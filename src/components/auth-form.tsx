@@ -12,7 +12,7 @@ function Shell({ action, submit, busyLabel, done, children }: { action: (s: Auth
   return (
     <form action={act} className="mt-6 space-y-4">
       {children}
-      {state?.message && <p role="alert" className="rounded-md bg-petal px-4 py-3 font-semibold text-burgundy">{state.message}</p>}
+      {state?.message && <p role="alert" className="rounded-md bg-bad-tint px-4 py-3 font-semibold text-bad">{state.message}</p>}
       <button disabled={busy} className={button("primary", "w-full")}>{busy ? busyLabel : submit}</button>
     </form>
   );
@@ -32,14 +32,14 @@ export function SignInForm({ next }: { next: string }) {
 }
 export function ResetRequestForm() {
   return (
-    <Shell action={requestReset} submit="Send reset link" busyLabel="Sending" done={<p className="mt-6 rounded-md bg-leaf px-4 py-3">If that email belongs to a partner, a link is on its way. Open it on this device, in this browser.</p>}>
+    <Shell action={requestReset} submit="Send reset link" busyLabel="Sending" done={<p className="mt-6 rounded-md bg-mist px-4 py-3">If that email has access, a link is on its way. Open it on this device, in this browser.</p>}>
       <Input name="email" label="Email" type="email" autoComplete="username" />
     </Shell>
   );
 }
 export function NewPasswordForm() {
   return (
-    <Shell action={setPassword} submit="Save password" busyLabel="Saving" done={<div className="mt-6 space-y-4"><p className="rounded-md bg-leaf px-4 py-3">Password saved.</p><Link href="/" className={button()}>Go to Home</Link></div>}>
+    <Shell action={setPassword} submit="Save password" busyLabel="Saving" done={<div className="mt-6 space-y-4"><p className="rounded-md bg-mist px-4 py-3">Password saved.</p><Link href="/" className={button()}>Go to Home</Link></div>}>
       <Input name="password" label="New password" type="password" autoComplete="new-password" minLength={10} aria-describedby="pw-hint" />
       <p id="pw-hint" className="-mt-2 text-sm text-soft">At least 10 characters. A short sentence works well.</p>
       <Input name="confirm" label="New password again" type="password" autoComplete="new-password" />

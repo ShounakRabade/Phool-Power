@@ -1,6 +1,6 @@
 # How the money works
 
-Every event writes one balanced entry in a double-entry ledger. All totals on every screen are read from it, so Home, the reports and the partner ledger cannot disagree. Settings, "Do the books agree?" compares the ledger with the underlying records in 12 ways.
+Every event writes one balanced entry in a double-entry ledger. All totals on every screen are read from it, so Today, Insights, the reports and the partner ledger cannot disagree. Settings, "Do the books agree?" compares the ledger with the underlying records in 12 ways.
 
 ## Profit
 
@@ -22,9 +22,11 @@ Things that are **not** profit or loss: buying stock (it becomes cost only when 
 
 - **Counted once.** An expense is a cost on its own date. Paying it later, or reimbursing the partner who paid, does not count it again. Salaries can only be entered through Payroll.
 - **Partner pays from their own pocket.** The cost is the shop's, no shop cash moves, and the shop owes the partner until reimbursed. It is not treated as capital.
-- **Stock value** is the average cost of each item, recalculated on each purchase, in the order purchases are typed in. A purchase holds only what you paid for the goods; record transport under Expenses.
+- **Stock value** is the average cost of each item, recalculated on each purchase, in the order purchases are typed in. A purchase holds only what you paid for the goods; the fuel to fetch them is an expense, kept with the market trip.
 - **Which batch goes first.** The one that expires soonest, then the oldest. Expired batches cannot be sold and must be discarded.
 - **A sale** needs enough usable stock on its date. The recipe, prices and cost are copied into the sale, so later price or recipe changes never alter it.
+- **Bargaining.** Revenue is what the customer agreed to pay. The asking price is kept beside it, so Insights can show what was given away, but it never touches the books.
+- **A quick sale** counts as revenue at once. The cost of its flowers is added when someone fills them in, on the day of the sale, or today if the sale's own day is already closed. Until then profit looks slightly too high.
 - **Salary for a month** is worked out day by day. Monthly staff earn the monthly rate divided by the days in that month; absent and unpaid leave earn nothing, half days earn half, unmarked days are paid. Daily, hourly and per-shift staff earn only what is marked.
 - **Correcting** a sale or purchase cancels the original on its original date and records the new version, so that day's figures are right. **Cancelling** records the reversal on the date you choose. Nothing is deleted.
 - **Earlier dates** are allowed back to the opening date, 4 December 2026, but not into a closed day. The entry also shows when it was really typed in.
@@ -35,6 +37,7 @@ Things that are **not** profit or loss: buying stock (it becomes cost only when 
 | Action | Debit | Credit |
 | --- | --- | --- |
 | Sale | 1100 Customer receivables, 5000 Cost of goods sold | 4000 Sales revenue, 1200 Inventory |
+| Flowers added to a quick sale | 5000 Cost of goods sold | 1200 Inventory |
 | Customer pays | 1000 Cash and bank | 1100 Customer receivables |
 | Purchase | 1200 Inventory | 2000 Supplier payables |
 | Pay supplier from the shop | 2000 Supplier payables | 1000 Cash and bank |

@@ -12,6 +12,8 @@ pg.types.setTypeParser(1082, (v) => v);
 export let db: pg.Client;
 export const atharva = { user: randomUUID(), partner: "" };
 export const trinetra = { user: randomUUID(), partner: "" };
+export const boss = { user: randomUUID(), partner: "" };
+export const worker = { user: randomUUID(), partner: "" };
 export const cash: Record<string, string> = {};
 
 export const day = (n: number) => new Date(Date.UTC(2026, 11, 4 + n)).toISOString().slice(0, 10);
@@ -108,13 +110,14 @@ beforeAll(async () => {
 afterAll(() => db.end());
 beforeEach(async () => {
   await db.query("begin");
-  await db.query("delete from auth.users; delete from private.partner_access");
-  await db.query("insert into private.partner_access values (1, 'one@test.local'), (2, 'two@test.local')");
-  for (const [who, email] of [[atharva, "one@test.local"], [trinetra, "two@test.local"]] as const) {
+  await db.query("delete from auth.users; delete from private.member_access; delete from members where role = 'worker'"); // whatever the browser test left behind
+  await db.query("insert into members (full_name, role) values ('Helper', 'worker')");
+  await db.query("insert into private.member_access select id, case role when 'worker' then 'worker@test.local' when 'admin' then 'admin@test.local' else (select case slot when 1 then 'one' else 'two' end || '@test.local' from partners p where p.id = m.id) end from members m");
+  for (const [who, email] of [[atharva, "one@test.local"], [trinetra, "two@test.local"], [boss, "admin@test.local"], [worker, "worker@test.local"]] as const) {
     await db.query("insert into auth.users (id, email) values ($1, $2)", [who.user, email]);
-    who.partner = (await db.query("select partner_id from profiles where id = $1", [who.user])).rows[0].partner_id;
+    who.partner = (await db.query("select member_id from profiles where id = $1", [who.user])).rows[0].member_id;
   }
-  for (const a of (await db.query("select id, kind from cash_accounts")).rows) cash[a.kind] = a.id;
+  for (const a of (await db.query("select id, kind from cash_accounts order by sort desc, name desc")).rows) cash[a.kind] = a.id;
   await signIn(atharva);
 });
 afterEach(() => db.query("rollback"));

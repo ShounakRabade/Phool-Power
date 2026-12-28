@@ -29,7 +29,7 @@ export function ReportTable({ columns, rows, strong = [] }: { columns: Column[];
         <tbody>{rows.map((r, i) => (
           <tr key={i} className={clsx("border-t border-line", strong.includes(String(r[columns[0].key])) && "font-bold")}>{columns.map((c) => <td key={c.key} className={clsx("py-2.5 pr-5 align-top last:pr-0", right(c.type) ? "whitespace-nowrap text-right" : c.type ? "whitespace-nowrap" : "min-w-24")}>{show(r[c.key], c.type)}</td>)}</tr>
         ))}</tbody>
-        {totals && <tfoot><tr className="border-t-2 border-forest font-bold">{columns.map((c, i) => <td key={c.key} className={clsx("whitespace-nowrap py-2.5 pr-5 last:pr-0", right(c.type) && "text-right")}>{c.total ? show(Math.round(rows.reduce((s, r) => s + Number(r[c.key] ?? 0), 0) * 1000) / 1000, c.type) : i === 0 ? "Total" : ""}</td>)}</tr></tfoot>}
+        {totals && <tfoot><tr className="border-t-2 border-ink font-bold">{columns.map((c, i) => <td key={c.key} className={clsx("whitespace-nowrap py-2.5 pr-5 last:pr-0", right(c.type) && "text-right")}>{c.total ? show(Math.round(rows.reduce((s, r) => s + Number(r[c.key] ?? 0), 0) * 1000) / 1000, c.type) : i === 0 ? "Total" : ""}</td>)}</tr></tfoot>}
       </table>
     </div>
   );

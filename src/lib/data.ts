@@ -1,7 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import type { AccountOption, PartnerOption } from "@/lib/types";
+import type { AccountOption, Counter, PartnerOption } from "@/lib/types";
 import { supabaseServer } from "@/lib/supabase/server";
 
 /** Unwraps a query, turning a database failure into the page's error screen instead of an empty page. */
@@ -11,33 +11,38 @@ export async function must<T>(query: PromiseLike<{ data: unknown; error: { messa
   return data as T;
 }
 
-/** The signed-in partner. Every page calls this before reading anything. */
-export const me = cache(async () => {
+export type Me = { id: string; full_name: string; role: "partner" | "admin" | "worker"; partner_id: string | null; email: string };
+/** Whoever is signed in. Every page calls this before reading anything. */
+export const me = cache(async (): Promise<Me> => {
   const db = await supabaseServer();
   const { data } = await db.auth.getClaims();
   if (!data?.claims) redirect("/login");
-  const profile = await must<{ partner: PartnerOption } | null>(
-    db.from("profiles").select("partner:partners(id, slot, full_name)").eq("id", data.claims.sub).maybeSingle(),
-  );
-  if (!profile) redirect("/login?denied=1");
-  return { ...profile.partner, email: String(data.claims.email ?? "") };
+  const who = await must<Omit<Me, "email"> | null>(db.rpc("whoami"));
+  if (!who) redirect("/login?denied=1");
+  return { ...who, email: String(data.claims.email ?? "") };
 });
 
-/** Database client for a page, after checking who is asking. */
+/** Database client for the books. A worker is sent back to the counter; the database would refuse them anyway. */
 export async function shop() {
+  if ((await me()).role === "worker") redirect("/");
+  return supabaseServer();
+}
+/** Database client for the counter screens, open to everyone who works here. */
+export async function floor() {
   await me();
   return supabaseServer();
 }
+export const counter = cache(async () => must<Counter>((await floor()).rpc("counter")));
 
 export const settings = cache(async () => {
   const db = await shop();
-  return must<{ business_name: string; commencement_date: string; phone: string | null; address: string | null; gstin: string | null; skipped_setup_steps: string[] }>(
-    db.from("business_settings").select("business_name, commencement_date, phone, address, gstin, skipped_setup_steps").single(),
+  return must<{ business_name: string; commencement_date: string; phone: string | null; address: string | null; gstin: string | null; min_margin_pct: number; skipped_setup_steps: string[] }>(
+    db.from("business_settings").select("business_name, commencement_date, phone, address, gstin, min_margin_pct, skipped_setup_steps").single(),
   );
 });
 export const accounts = cache(async () => {
   const db = await shop();
-  return must<AccountOption[]>(db.from("cash_accounts").select("id, name, kind, balance, is_active").order("sort").order("name"));
+  return must<AccountOption[]>(db.from("cash_accounts").select("id, name, kind, balance, is_active, at_counter").order("sort").order("name"));
 });
 export const partners = cache(async () => {
   const db = await shop();

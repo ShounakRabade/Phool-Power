@@ -1,73 +1,98 @@
 @import "tailwindcss";
-@import "@fontsource-variable/fraunces/full.css";
-@import "@fontsource-variable/manrope/wght.css";
+@import "@fontsource-variable/anek-latin/standard.css";
 
 @theme {
   --color-*: initial;
   --color-white: #ffffff;
-  --color-forest: #23352a;
-  --color-green: #315b45;
-  --color-green-deep: #284b39;
-  --color-sage: #a8bba0;
-  --color-leaf: #e3eadd; /* sage, thinned for fields */
-  --color-ivory: #faf8f1;
-  --color-paper: #fffefa;
-  --color-rose: #e7a6ac;
-  --color-petal: #f8e4e4; /* rose, thinned */
-  --color-marigold: #e9b44c;
-  --color-pollen: #fbedc9; /* marigold, thinned */
-  --color-terracotta: #a8492f;
-  --color-burgundy: #7c2438;
-  --color-ink: #23352a;
-  --color-soft: #55655a; /* secondary text, 5.9:1 on ivory */
-  --color-line: #dedccf;
-  --color-field: #8a968c; /* input borders, 3:1 on paper */
+  --color-canvas: #f5f3f3;
+  --color-surface: #ffffff;
+  --color-mist: #efebec;
+  --color-line: #e5dfe1;
+  --color-field: #94868c; /* input borders, 3:1 on white */
+  --color-ink: #25151d;
+  --color-soft: #6a5a62; /* secondary text, 6:1 on canvas */
+  --color-faint: #85757d;
 
-  --font-display: "Fraunces Variable", Georgia, serif;
-  --font-sans: "Manrope Variable", system-ui, sans-serif;
+  --color-wine: #2e131f; /* the dark stage flowers are shown on */
+  --color-wine-2: #451f30;
+  --color-wine-3: #5c2c41;
+  --color-blush: #e9cdd8; /* secondary text on wine */
 
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 14px;
+  --color-rani: #c2175c; /* rani pink: the one accent */
+  --color-rani-deep: #9b0f47;
+  --color-rani-tint: #fbe7ee;
+
+  --color-good: #1c6b44;
+  --color-good-tint: #e0f1e7;
+  --color-warn: #7a4b00;
+  --color-warn-tint: #fdefcd;
+  --color-bad: #ac231b;
+  --color-bad-tint: #fce7e4;
+
+  --font-sans: "Anek Latin Variable", system-ui, sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   html { -webkit-text-size-adjust: 100%; scroll-padding-block: 5rem 7rem; }
-  body { background: var(--color-ivory); color: var(--color-ink); font-family: var(--font-sans); font-size: 0.9375rem; line-height: 1.5; font-feature-settings: "tnum"; }
-  h1, h2, h3, .display { font-family: var(--font-display); font-variation-settings: "SOFT" 100, "WONK" 1; font-weight: 480; line-height: 1.12; letter-spacing: -0.012em; text-wrap: balance; }
-  :focus-visible { outline: 2px solid var(--color-green); outline-offset: 2px; border-radius: var(--radius-sm); }
-  .on-dark :focus-visible { outline-color: var(--color-marigold); }
+  body { background: var(--color-canvas); color: var(--color-ink); font-family: var(--font-sans); font-size: 1rem; line-height: 1.45; font-feature-settings: "tnum"; }
+  h1, h2, h3, .display { font-stretch: 92%; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; text-wrap: balance; }
+  :focus-visible { outline: 2px solid var(--color-rani); outline-offset: 2px; border-radius: var(--radius-sm); }
+  .on-dark :focus-visible { outline-color: #fff; }
+  button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   button:not(:disabled), [role="button"] { cursor: pointer; }
-  input, select, textarea { font-size: 1rem; } /* below 16px iOS zooms the page on focus */
+  input, select, textarea { font-size: 1.0625rem; } /* below 16px iOS zooms the page on focus */
   input[type="number"]::-webkit-inner-spin-button { display: none; }
-  ::selection { background: var(--color-pollen); }
+  ::selection { background: var(--color-rani-tint); }
 }
 
-@utility display-num {
-  font-family: var(--font-display);
-  font-variation-settings: "SOFT" 100, "WONK" 0;
-  font-weight: 460;
-  letter-spacing: -0.02em;
-  font-feature-settings: "lnum", "tnum";
-}
+/* Anek is drawn by a Mumbai foundry and has a width axis: narrow for figures, so ₹1,23,456 stays large on a phone. */
+@utility display-num { font-stretch: 82%; font-weight: 560; letter-spacing: -0.015em; line-height: 1; font-feature-settings: "lnum", "tnum"; }
+@utility press { transition: transform 120ms var(--ease-out), background-color 140ms, border-color 140ms, color 140ms, opacity 140ms; &:active:not(:disabled) { transform: scale(0.96); } }
+@utility panel { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-lg); }
 @utility control {
   width: 100%;
-  min-height: 2.75rem;
-  padding: 0.5rem 0.75rem;
-  background: var(--color-paper);
+  min-height: 3rem;
+  padding: 0.5rem 0.875rem;
+  background: var(--color-surface);
   border: 1px solid var(--color-field);
   border-radius: var(--radius-md);
   color: var(--color-ink);
-  &::placeholder { color: #75827a; }
-  &[aria-invalid="true"] { border-color: var(--color-burgundy); box-shadow: 0 0 0 1px var(--color-burgundy); }
+  &::placeholder { color: #7b6c74; }
+  &[aria-invalid="true"] { border-color: var(--color-bad); box-shadow: 0 0 0 1px var(--color-bad); }
   &:disabled { background: transparent; border-style: dashed; color: var(--color-soft); }
 }
 @utility scroll-quiet { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
+@utility scroll-none { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
 
-@keyframes sheet-up { from { transform: translateY(12px); opacity: 0; } }
+/* motion: one curve; things arrive from where they were touched */
+.glide { transition: transform 420ms var(--ease-out); }
+.sprout { transform-box: fill-box; transform-origin: center; animation: sprout 380ms var(--ease-out) backwards; }
+@keyframes sprout { from { transform: scale(0.2) rotate(-30deg); opacity: 0; } }
+@keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } }
 @keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { transform: translateY(10px); opacity: 0; } }
+.rise { animation: rise 420ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 35ms); }
+@keyframes grow-x { from { transform: scaleX(0); } }
+.grow-x { transform-origin: left; animation: grow-x 700ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 40ms); }
+@keyframes grow-y { from { transform: scaleY(0); } }
+.grow-y { transform-box: fill-box; transform-origin: bottom; animation: grow-y 600ms var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 14ms); }
+/* a paid bouquet leaves the bench and goes up to the day's count */
+@keyframes send-off { 0% { transform: none; opacity: 1; } 22% { transform: translateY(6px) scale(1.04); opacity: 1; } 100% { transform: translate(var(--dx, 30vw), var(--dy, -38vh)) scale(0.12) rotate(8deg); opacity: 0.2; } }
+.send-off { animation: send-off 760ms cubic-bezier(0.5, 0, 0.2, 1) forwards; }
+@keyframes land { 40% { transform: scale(1.08); } }
+.land { animation: land 360ms var(--ease-out); }
+@keyframes nod { 30% { transform: rotate(-3.5deg); } 65% { transform: rotate(2.5deg); } }
+.nod { transform-origin: 50% 90%; animation: nod 420ms var(--ease-out); }
+
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  *, ::before, ::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }
 @media print {
   nav, aside, .no-print { display: none !important; }

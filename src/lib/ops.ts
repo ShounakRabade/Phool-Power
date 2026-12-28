@@ -25,23 +25,37 @@ const paidOnce = <T extends z.ZodType>(s: T) =>
   s.refine((v) => { const x = v as { cash_account_id?: string; partner_id?: string }; return Boolean(x.cash_account_id) !== Boolean(x.partner_id); }, { path: ["paid_from"], message: "Choose who paid" });
 
 const payment = z.object({ amount: amount("Payment"), ...paidFrom, paid_on: optDate });
+const bought = z.object({ item_id: id, quantity: quantity(), unit_name: text("Unit", 30), unit_price: amount0("Unit price"), expiry_date: optDate, storage_notes: optText(300) });
+const time = z.string().regex(/^\d{2}:\d{2}$/, "Choose a time");
 const material = z.object({ item_id: id, quantity: quantity() });
 
 export const rpcOps = {
   create_sale: z.object({
     ...request, sale_date: date, customer_id: optId, discount: optAmount("Discount"), notes: optText(), replaces_id: optId,
+    owed_by: optText(120), sold_at: z.iso.datetime({ offset: true }).optional(),
     items: z.array(z.object({
-      kind: z.enum(["bouquet", "custom", "service"]), size_id: optId, description: optText(120), quantity: quantity(), unit_price: amount0("Price"),
+      kind: z.enum(["bouquet", "custom", "service", "quick"]), list_price: optAmount("Asking price"), save_as: optText(120), size_id: optId, description: optText(120), quantity: quantity(), unit_price: amount0("Price"),
       materials: z.array(material).optional(),
     })).min(1, "Add at least one bouquet").max(50),
     payments: z.array(payment).max(6),
   }),
   collect_payment: z.object({ ...request, sale_id: id, amount: amount(), cash_account_id: id, paid_on: date }),
   cancel_sale: z.object({ ...request, sale_id: id, reason, date, return_stock: z.boolean(), refund_account_id: optId }),
-  update_sale_details: z.object({ sale_id: id, customer_id: optId, notes: optText() }),
+  update_sale_details: z.object({ sale_id: id, customer_id: optId, owed_by: optText(120), notes: optText() }),
+  add_sale_flowers: z.object({ ...request, sale_id: id, size_id: optId, materials: z.array(material).optional(), description: optText(120), list_price: optAmount("Asking price"), save_as: optText(120), no_flowers: z.boolean().optional() }),
+  set_counter: z.object({ ...request, member_ids: z.array(id).max(10) }),
+  fix_shift: z.object({ ...request, id: optId, member_id: optId, day: date, from: time, to: time }).refine((v) => v.from < v.to, { path: ["to"], message: "The end is before the start" }),
+  set_shop_days: z.object({ ...request, from: date, to: optDate, is_closed: z.union([z.boolean(), z.stringbool()]), reason: optText(120), keeper_id: optId }),
+  save_member: z.object({ ...request, id: optId, full_name: text("Name", 120), email: z.union([z.literal(""), z.email("Check the email address")]), is_active: z.boolean().optional() }),
+  record_trip: z.object({
+    ...request, trip_date: date, member_id: id, place: text("Market", 120), distance_km: z.union([z.literal(""), number("Distance").refine((v) => Number(v) > 0 && Number(v) < 5000, "Check the distance")]).optional(), notes: optText(300),
+    purchases: z.array(z.object({ supplier_id: optId, bill_no: optText(60), items: z.array(bought).min(1).max(60), payments: z.array(payment).max(6) })).max(10),
+    travel: z.array(z.object({ category_id: id, description: optText(200), amount: amount(), ...paidFrom, is_unpaid: z.boolean().optional() })).max(5),
+  }).refine((v) => v.purchases.length + v.travel.length > 0, { message: "Add what you bought, or what the trip cost" }),
+  cancel_trip: z.object({ ...request, trip_id: id, reason, date }),
   create_purchase: z.object({
     ...request, purchase_date: date, supplier_id: optId, bill_no: optText(60), notes: optText(), replaces_id: optId,
-    items: z.array(z.object({ item_id: id, quantity: quantity(), unit_name: text("Unit", 30), unit_price: amount0("Unit price"), expiry_date: optDate, storage_notes: optText(300) })).min(1, "Add at least one item").max(60),
+    items: z.array(bought).min(1, "Add at least one item").max(60),
     payments: z.array(payment).max(6),
   }),
   pay_purchase: paidOnce(z.object({ ...request, purchase_id: id, amount: amount(), ...paidFrom, paid_on: date })),
@@ -100,22 +114,22 @@ export const rpcOps = {
 // Plain records: written straight to their table under Row Level Security.
 const optInt = z.union([z.literal(""), number("Days").refine((v) => Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 365, "Enter 1 to 365 days")]).optional();
 export const recordOps = {
-  customers: z.object({ full_name: text("Name", 120), phone: optText(30), email: z.union([z.literal(""), z.email("Check the email address")]).optional(), address: optText(), birthday: optDate, notes: optText() }),
+  customers: z.object({ full_name: text("Name", 120), notes: optText() }),
   suppliers: z.object({ name: text("Name", 120), phone: optText(30), address: optText(), notes: optText(), is_active: z.boolean().optional() }),
   inventory_categories: z.object({ name: text("Name", 60), kind: z.enum(["flower", "material"]).optional() }),
-  inventory_items: z.object({ category_id: id, name: text("Name", 120), stock_unit: text("Stock unit", 30), shelf_life_days: optInt, low_stock_threshold: z.union([z.literal(""), number("Low stock level").refine((v) => Number(v) >= 0, "This cannot be negative")]).optional(), preferred_supplier_id: optId, storage_notes: optText(300), is_active: z.boolean().optional() }),
+  inventory_items: z.object({ category_id: id, name: text("Name", 120), stock_unit: text("Stock unit", 30), shelf_life_days: optInt, low_stock_threshold: z.union([z.literal(""), number("Low stock level").refine((v) => Number(v) >= 0, "This cannot be negative")]).optional(), preferred_supplier_id: optId, look: optText(30), tint: optText(30), sell_price: optAmount("Counter price"), storage_notes: optText(300), is_active: z.boolean().optional() }),
   inventory_item_units: z.object({ item_id: id, unit_name: text("Unit", 30), factor: quantity("Quantity per unit") }),
-  cash_accounts: z.object({ name: text("Name", 60), kind: z.enum(["upi", "bank", "other"]).optional(), is_active: z.boolean().optional() }),
+  cash_accounts: z.object({ name: text("Name", 60), kind: z.enum(["upi", "bank", "other"]).optional(), at_counter: z.boolean().optional(), is_active: z.boolean().optional() }),
   expense_categories: z.object({ name: text("Name", 60), is_active: z.boolean().optional() }),
   recurring_expenses: z.object({ category_id: id, description: text("Description"), amount: amount(), starts_on: optDate, ends_on: optDate, due_day: number("Due day").refine((v) => Number.isInteger(Number(v)) && Number(v) >= 1 && Number(v) <= 28, "Choose a day from 1 to 28"), is_active: z.boolean().optional() }),
-  business_settings: z.object({ business_name: text("Business name", 120).optional(), phone: optText(30), address: optText(), gstin: optText(20), skipped_setup_steps: z.array(z.string().max(30)).max(20).optional() }),
+  business_settings: z.object({ business_name: text("Business name", 120).optional(), phone: optText(30), address: optText(), gstin: optText(20), min_margin_pct: number("Margin").refine((v) => Number(v) >= 0 && Number(v) <= 90, "Use 0 to 90").optional(), skipped_setup_steps: z.array(z.string().max(30)).max(20).optional() }),
   partners: z.object({ full_name: text("Name", 120), phone: optText(30) }),
 } as const;
 
 export type RpcOp = keyof typeof rpcOps;
 export type RecordOp = keyof typeof recordOps;
 export type Op = RpcOp | `save:${RecordOp}`;
-export type Result = { ok: true; id: string | null } | { ok: false; message: string; fields?: Record<string, string> };
+export type Result = { ok: true; id: string | null } | { ok: false; message: string; offline?: boolean; fields?: Record<string, string> };
 
 export function check(op: Op, values: unknown): { ok: true; data: Record<string, unknown> } | Extract<Result, { ok: false }> {
   const schema = (op.startsWith("save:") ? recordOps[op.slice(5) as RecordOp] : rpcOps[op as RpcOp]) as z.ZodType | undefined;

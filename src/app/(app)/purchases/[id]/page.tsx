@@ -19,7 +19,7 @@ export default async function PurchasePage({ params }: { params: Promise<{ id: s
   const { id } = await params;
   if (!z.uuid().safeParse(id).success) notFound();
   const [db, accts, owners] = await Promise.all([shop(), accounts(), partners()]);
-  const p = await must<P | null>(db.from("purchases").select("*, supplier:suppliers(id, name), by:partners(full_name), items:purchase_items(*, item:inventory_items(id, name, stock_unit), batch:inventory_batches(batch_no, quantity_received, quantity_remaining, expiry_date)), payments:purchase_payments(id, paid_on, amount, is_reversed, account:cash_accounts(name), partner:partners!partner_id(full_name))").eq("id", id).maybeSingle());
+  const p = await must<P | null>(db.from("purchases").select("*, supplier:suppliers(id, name), by:members!entered_by(full_name), items:purchase_items(*, item:inventory_items(id, name, stock_unit), batch:inventory_batches(batch_no, quantity_received, quantity_remaining, expiry_date)), payments:purchase_payments(id, paid_on, amount, is_reversed, account:cash_accounts(name), partner:partners!partner_id(full_name))").eq("id", id).maybeSingle());
   if (!p) notFound();
   const newer = await must<{ id: string; purchase_no: string } | null>(db.from("purchases").select("id, purchase_no").eq("replaces_id", id).maybeSingle());
   const t = today(), live = p.status === "active", owed = p.total - p.amount_paid;
@@ -40,7 +40,7 @@ export default async function PurchasePage({ params }: { params: Promise<{ id: s
         </Section>
         <div>
           <Section title="Payments">
-            <Rows empty={<p className="border-y border-line py-4 text-soft">Nothing paid yet.</p>} rows={p.payments.map((x) => ({ key: x.id, title: x.account?.name ?? `${x.partner?.full_name}, own money`, meta: shortDate(x.paid_on), value: money(x.amount), sub: x.is_reversed ? "Returned" : undefined, faded: x.is_reversed }))} />
+            <Rows empty={<p className="panel px-4 py-4 text-soft">Nothing paid yet.</p>} rows={p.payments.map((x) => ({ key: x.id, title: x.account?.name ?? `${x.partner?.full_name}, own money`, meta: shortDate(x.paid_on), value: money(x.amount), sub: x.is_reversed ? "Returned" : undefined, faded: x.is_reversed }))} />
           </Section>
           <Section title="Details"><Figures items={[...(live ? [{ label: "Still owed", value: money(owed) }] : []), { label: "Bill number", value: p.bill_no ?? "Not added" }, { label: "Purchase date", value: longDate(p.purchase_date) }, { label: "Entered", value: dateTime(p.entered_at), note: dayOf(p.entered_at) !== p.purchase_date ? "Added after the day it happened" : undefined }, { label: "Entered by", value: p.by.full_name }]} />{p.notes && <p className="mt-3">{p.notes}</p>}</Section>
           <History table="purchases" id={id} />

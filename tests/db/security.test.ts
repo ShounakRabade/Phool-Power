@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { admin, atharva, buy, capital, fails, item, one, q, rpc, signIn, trinetra } from "./harness";
 
 describe("who can get in", () => {
-  it("refuses any account that is not one of the two authorised emails", async () => {
+  it("refuses any account that is not on the access list", async () => {
     await fails(() => admin("insert into auth.users (id, email) values ($1, 'stranger@test.local')", [randomUUID()]), /not authorised/);
     await fails(() => admin("update auth.users set email = 'stranger@test.local' where id = $1", [atharva.user]), /not authorised/);
   });
@@ -21,9 +21,9 @@ describe("who can get in", () => {
     expect(await q("select * from partner_transactions")).toEqual([]);
     expect(await q("select * from partner_overview")).toEqual([]);
     for (const f of ["create_sale", "create_purchase", "create_expense", "close_day", "record_partner_transaction", "save_bouquet", "change_commencement_date"])
-      await fails(() => rpc(f, {}), /Sign in as a Phool Power partner/);
-    await fails(() => q("select dashboard('2026-12-04', '2026-12-05')"), /Sign in as/);
-    await fails(() => q("select report('journal', '2026-12-04', '2026-12-05')"), /Sign in as/);
+      await fails(() => rpc(f, {}), /Sign in to Phool Power|Only the partners/);
+    await fails(() => q("select dashboard('2026-12-04', '2026-12-05')"), /Only the partners/);
+    await fails(() => q("select report('journal', '2026-12-04', '2026-12-05')"), /Only the partners/);
   });
   it("gives anonymous visitors no table and no function", async () => {
     const tables = await admin<{ tablename: string }>("select tablename from pg_tables where schemaname = 'public' union select viewname from pg_views where schemaname = 'public'");
@@ -42,7 +42,7 @@ describe("what a partner cannot do from the browser", () => {
     expect(writable.map((r) => r.t)).toEqual(["business_settings", "cash_accounts", "customers", "expense_categories", "inventory_categories", "inventory_item_units", "inventory_items", "partners", "recurring_expenses", "suppliers"]);
     const id = await item("Red rose");
     for (const sql of [`update inventory_items set on_hand = 5 where id = '${id}'`, "update cash_accounts set balance = 5", "insert into sales (sale_date, subtotal, total) values ('2026-12-05', 1, 1)", "delete from customers",
-      "update business_settings set commencement_date = '2026-01-01'", "update partners set ownership_pct = 99", "select * from private.partner_access", "select private.post(current_date, 'x', 'x', 'x', gen_random_uuid(), '[]')"])
+      "update business_settings set commencement_date = '2026-01-01'", "update partners set ownership_pct = 99", "select * from private.member_access", "select private.post(current_date, 'x', 'x', 'x', gen_random_uuid(), '[]')"])
       await fails(() => q(sql), /permission denied/);
   });
   it("keeps the ledger, stock movements and audit trail permanent even for an administrator", async () => {
@@ -64,7 +64,7 @@ describe("what a partner cannot do from the browser", () => {
     await signIn(trinetra);
     const c = await one<{ id: string }>("insert into customers (full_name) values ('Meera') returning id");
     await q("update customers set phone = '98' where id = $1", [c.id]);
-    expect(await q("select action, partner_id, new_data->>'phone' phone from audit_logs where row_id = $1 order by id", [c.id])).toEqual([
-      { action: "insert", partner_id: trinetra.partner, phone: null }, { action: "update", partner_id: trinetra.partner, phone: "98" }]);
+    expect(await q("select action, member_id, new_data->>'phone' phone from audit_logs where row_id = $1 order by id", [c.id])).toEqual([
+      { action: "insert", member_id: trinetra.partner, phone: null }, { action: "update", member_id: trinetra.partner, phone: "98" }]);
   });
 });

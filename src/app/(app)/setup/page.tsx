@@ -23,20 +23,20 @@ export default async function Setup() {
   };
   return (
     <>
-      <PageHeader title="Set up the shop" back={{ href: "/", label: "Home" }} note={left.length ? "Do these in any order. You can skip anything marked optional and come back later." : "Everything is ready. You can still come back and change any of it."} />
-      <ol className="max-w-3xl divide-y divide-line border-y border-line">
+      <PageHeader title="Set up the shop" back={{ href: "/", label: "Today" }} note={left.length ? "Do these in any order. You can skip anything marked optional and come back later." : "Everything is ready. You can still come back and change any of it."} />
+      <ol className="panel max-w-3xl divide-y divide-line px-4 md:px-6">
         {setupSteps.map((s) => {
           const done = status[s.key], skipped = !done && status.skipped.includes(s.key);
           return (
             <li key={s.key} className={clsx("flex flex-wrap items-center gap-4 py-5", skipped && "opacity-70")}>
-              <Bloom petals={done ? 6 : 0} className={clsx("size-9", done ? "text-green" : "text-field")} />
+              <Bloom petals={done ? 6 : 0} className={clsx("size-9", done ? "text-rani" : "text-field")} />
               <div className="min-w-0 flex-1 basis-60"><h2 className="text-lg">{s.title}<span className="sr-only">{done ? ", done" : ""}</span>{!s.required && !done && <span className="font-sans text-sm text-soft"> {skipped ? "skipped" : "optional"}</span>}</h2><p className="text-soft">{s.about}</p></div>
               <div className="flex flex-wrap items-center gap-2">{own(s.key) ?? <Link href={s.href!} className={button(done ? "quiet" : "primary")}>{s.action}</Link>}{!s.required && !done && <SkipStep step={s.key} skipped={status.skipped} />}</div>
             </li>
           );
         })}
       </ol>
-      {!left.length && <Link href="/" className={button("primary", "mt-6")}>Go to Home</Link>}
+      {!left.length && <Link href="/" className={button("primary", "mt-6")}>Go to Today</Link>}
     </>
   );
 }

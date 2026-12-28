@@ -74,7 +74,7 @@ export function Label({ htmlFor, children, optional }: { htmlFor?: string; child
   );
 }
 export function FieldError({ id, children }: { id?: string; children?: ReactNode }) {
-  return children ? <p id={id} role="alert" className="mt-1 text-sm font-semibold text-burgundy">{children}</p> : null;
+  return children ? <p id={id} role="alert" className="mt-1 text-sm font-semibold text-bad">{children}</p> : null;
 }
 
 /** Digits and one decimal point, with the phone's number pad. */
@@ -102,29 +102,29 @@ export function SearchSelect({ id, value, onChange, options, placeholder = "Choo
       <div className="relative">
         <Popover.Trigger asChild>
           <button id={id} type="button" role="combobox" aria-haspopup="listbox" aria-controls={`${id ?? "select"}-list`} aria-expanded={open} aria-invalid={invalid} aria-describedby={describedBy} className={clsx("control flex items-center justify-between gap-2 text-left", clearable && value && "pr-11")}>
-            <span className={clsx("truncate", !selected && "text-[#75827a]")}>{selected?.label ?? placeholder}</span>
+            <span className={clsx("truncate", !selected && "text-[#7b6c74]")}>{selected?.label ?? placeholder}</span>
             {!(clearable && value) && <ChevronsUpDown className="size-4 shrink-0 text-field" aria-hidden="true" />}
           </button>
         </Popover.Trigger>
         {clearable && value && <button type="button" onClick={() => onChange("")} aria-label={`Clear ${selected?.label ?? "choice"}`} className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-soft"><X className="size-4" /></button>}
       </div>
       {/* not portalled: a portal inside a dialog cannot be scrolled by touch */}
-      <Popover.Content id={`${id ?? "select"}-list`} align="start" sideOffset={4} collisionPadding={12} className="z-50 w-[max(var(--radix-popover-trigger-width),16rem)] max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border border-line bg-paper shadow-[0_8px_30px_rgb(35_53_42/0.16)]">
+      <Popover.Content id={`${id ?? "select"}-list`} align="start" sideOffset={4} collisionPadding={12} className="z-50 w-[max(var(--radix-popover-trigger-width),16rem)] max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border border-line bg-surface shadow-[0_8px_30px_rgb(46_19_31/0.18)]">
         <Command filter={(v, s, k) => ((k?.join(" ") ?? "").toLowerCase().includes(s.toLowerCase()) ? 1 : 0)} label={placeholder}>
-          <Command.Input value={typed} onValueChange={setTyped} placeholder="Type to search" className="w-full border-b border-line bg-transparent px-3 py-3 outline-none placeholder:text-[#75827a]" />
+          <Command.Input value={typed} onValueChange={setTyped} placeholder="Type to search" className="w-full border-b border-line bg-transparent px-3 py-3 outline-none placeholder:text-[#7b6c74]" />
           <Command.List className="scroll-quiet max-h-64 overflow-y-auto overscroll-contain p-1">
             {!onCreate && <Command.Empty className="px-3 py-4 text-soft">Nothing matches</Command.Empty>}
             {groups.map((g) => (
               <Command.Group key={g} heading={g || undefined} className="[&_[cmdk-group-heading]]:px-3 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:text-sm [&_[cmdk-group-heading]]:text-soft">
                 {options.filter((o) => (o.group ?? "") === g).map((o) => (
-                  <Command.Item key={o.value} value={o.value} keywords={[o.label, o.hint ?? "", g]} onSelect={() => pick(o.value)} className={clsx("flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-sm px-3 py-2 data-[selected=true]:bg-leaf", o.value === value && "font-semibold")}>
+                  <Command.Item key={o.value} value={o.value} keywords={[o.label, o.hint ?? "", g]} onSelect={() => pick(o.value)} className={clsx("flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-sm px-3 py-2 data-[selected=true]:bg-mist", o.value === value && "font-semibold")}>
                     <span>{o.label}</span>
                     {o.hint && <span className="shrink-0 text-sm text-soft">{o.hint}</span>}
                   </Command.Item>
                 ))}
               </Command.Group>
             ))}
-            {onCreate && <Command.Item forceMount value="__create" keywords={[typed]} onSelect={() => { onCreate(typed); setOpen(false); setTyped(""); }} className="flex min-h-11 cursor-pointer items-center rounded-sm px-3 py-2 font-semibold text-green data-[selected=true]:bg-leaf">{typed ? `Add “${typed}”` : createLabel}</Command.Item>}
+            {onCreate && <Command.Item forceMount value="__create" keywords={[typed]} onSelect={() => { onCreate(typed); setOpen(false); setTyped(""); }} className="flex min-h-11 cursor-pointer items-center rounded-sm px-3 py-2 font-semibold text-rani data-[selected=true]:bg-mist">{typed ? `Add “${typed}”` : createLabel}</Command.Item>}
           </Command.List>
         </Command>
       </Popover.Content>
@@ -149,7 +149,7 @@ function FileInput({ id, bucket, value, onChange, onBusy }: { id: string; bucket
   }
   return (
     <div>
-      <label htmlFor={id} className={clsx(button("quiet"), "focus-within:outline-2 focus-within:outline-green")}>
+      <label htmlFor={id} className={clsx(button("quiet"), "focus-within:outline-2 focus-within:outline-rani")}>
         <Paperclip className="size-4" aria-hidden="true" />
         {state.busy ? "Uploading" : value ? "Replace file" : "Add file"}
         <input id={id} type="file" className="sr-only" disabled={state.busy} accept={bucket === "receipts" ? "image/jpeg,image/png,image/webp,application/pdf" : "image/jpeg,image/png,image/webp"} onChange={(e) => upload(e.target.files?.[0])} />
@@ -167,7 +167,7 @@ export function Field({ spec, value, onChange, error, onBusy = () => {} }: { spe
   if (spec.type === "check")
     return (
       <div>
-        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-green" checked={value === true} onChange={(e) => onChange(e.target.checked)} /><span className="font-semibold">{spec.label}</span></label>
+        <label className="flex min-h-11 items-center gap-3"><input type="checkbox" className="size-5 accent-rani" checked={value === true} onChange={(e) => onChange(e.target.checked)} /><span className="font-semibold">{spec.label}</span></label>
         {spec.hint && <p className="text-sm text-soft">{spec.hint}</p>}
       </div>
     );
@@ -196,15 +196,15 @@ export function Sheet({ open, onOpenChange, title, description, children, wide }
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-forest/45 motion-safe:animate-[fade_150ms_ease-out]" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-wine/55 motion-safe:animate-[fade_150ms_ease-out]" />
         <Dialog.Content aria-describedby={undefined} onInteractOutside={(e) => e.preventDefault()}
-          className={clsx("scroll-quiet fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-lg bg-ivory px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 motion-safe:animate-[sheet-up_180ms_ease-out] sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100vw-3rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg sm:p-7", wide ? "sm:max-w-2xl" : "sm:max-w-lg")}>
+          className={clsx("scroll-quiet fixed inset-x-0 bottom-0 z-50 max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-xl bg-surface px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-5 motion-safe:animate-[sheet-up_260ms_var(--ease-out)] sm:inset-auto sm:left-1/2 sm:top-1/2 sm:w-[calc(100vw-3rem)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-xl sm:p-7", wide ? "sm:max-w-2xl" : "sm:max-w-lg")}>
           <div className="mb-4 flex items-start justify-between gap-4">
             <div>
               <Dialog.Title className="text-2xl">{title}</Dialog.Title>
               {description && <div className="mt-1 text-soft">{description}</div>}
             </div>
-            <Dialog.Close className="-mr-2 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-md text-soft hover:bg-leaf" aria-label="Close"><X className="size-5" /></Dialog.Close>
+            <Dialog.Close className="-mr-2 -mt-1 flex size-11 shrink-0 items-center justify-center rounded-md text-soft hover:bg-mist" aria-label="Close"><X className="size-5" /></Dialog.Close>
           </div>
           {children}
         </Dialog.Content>
@@ -240,7 +240,7 @@ export function ActionForm({ op, id, fields, initial = {}, extra, submit, succes
           </div>
         ))}
       </div>
-      {error && !visible.some((f) => error.fields?.[f.name]) && <p role="alert" className="mt-4 rounded-md bg-petal px-4 py-3 font-semibold text-burgundy">{error.message}</p>}
+      {error && !visible.some((f) => error.fields?.[f.name]) && <p role="alert" className="mt-4 rounded-md bg-bad-tint px-4 py-3 font-semibold text-bad">{error.message}</p>}
       <button type="submit" disabled={busy || uploading} className={button(danger ? "danger" : "primary", "mt-5 w-full")}>{busy ? "Saving" : submit}</button>
     </form>
   );

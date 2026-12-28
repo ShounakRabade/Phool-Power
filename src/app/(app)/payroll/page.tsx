@@ -39,10 +39,10 @@ export default async function Payroll({ searchParams }: { searchParams: Promise<
             ...(r.advance_outstanding > 0 ? [{ name: "advance_recovered", label: "Take back from advance", type: "money" as const, optional: true, hint: `${money(r.advance_outstanding)} was given in advance` }] : []), { name: "notes", label: "Note", optional: true },
           ];
           return (
-            <li key={r.employee_id} className="rounded-lg border border-line bg-paper p-5">
+            <li key={r.employee_id} className="rounded-lg border border-line bg-surface p-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div><h2 className="text-xl"><Link href={`/employees/${r.employee_id}`}>{r.full_name}</Link></h2><p className="text-soft">{r.role}. {basis}{c.basis !== "custom" && c.rate ? `, ${money(c.rate)}` : ""}</p><p className="mt-2 text-sm">{days}</p>
-                  {!k && c.unmarked > 0 && <p className="text-sm font-semibold text-terracotta">{c.unmarked} {c.unmarked === 1 ? "day" : "days"} not marked. {c.basis === "monthly" ? "They count as paid days." : "They count as zero."}</p>}</div>
+                  {!k && c.unmarked > 0 && <p className="text-sm font-semibold text-warn">{c.unmarked} {c.unmarked === 1 ? "day" : "days"} not marked. {c.basis === "monthly" ? "They count as paid days." : "They count as zero."}</p>}</div>
                 <div className="text-right"><p className="display-num text-2xl">{k ? money(k.net_payable) : c.basis === "custom" ? "To decide" : money(c.base)}</p><p className="text-sm text-soft">{k ? (left > 0 ? `${money(left)} to pay` : "Paid in full") : "Estimated so far"}</p></div>
               </div>
               {k && (k.bonus > 0 || k.deduction > 0 || k.adjustment !== 0 || k.advance_recovered > 0) && <p className="mt-3 text-sm text-soft">{[`Salary ${money(k.base_amount)}`, k.bonus && `bonus ${money(k.bonus)}`, k.deduction && `deduction ${money(k.deduction)}`, k.adjustment && `adjustment ${money(k.adjustment)}`, k.advance_recovered && `advance taken back ${money(k.advance_recovered)}`].filter(Boolean).join(", ")}.</p>}

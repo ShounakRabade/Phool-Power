@@ -12,7 +12,7 @@ const login = async (email) => { const c = client(); const { error } = await c.a
 const [one, two] = await Promise.all(["one@example.com", "two@example.com"].map(login));
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
 const rows = async (q) => { const { data, error } = await q; assert(!error, error?.message); return data; };
-const [upi] = await rows(one.from("cash_accounts").select("id").eq("kind", "upi"));
+const [upi] = await rows(one.from("cash_accounts").select("id").eq("kind", "upi").limit(1));
 const stock = async () => (await rows(one.from("item_overview").select("id, usable").eq("name", "Red rose")))[0];
 const start = await stock();
 const sale = (n) => ({ request_id: randomUUID(), sale_date: today, items: [{ kind: "custom", description: "Race", quantity: 1, unit_price: 100, materials: [{ item_id: start.id, quantity: n }] }], payments: [{ amount: 100, cash_account_id: upi.id }] });
@@ -29,7 +29,7 @@ const same = sale(1);
 const taps = await Promise.all(Array.from({ length: 5 }, () => sell(one, same)));
 assert.equal(new Set(taps.filter((r) => !r.error).map((r) => JSON.stringify(r.data))).size, 1);
 assert.equal((await stock()).usable, start.usable - most - 1);
-console.log("ok five taps on Complete sale make one sale");
+console.log("ok five taps on a payment button make one sale");
 
 const mixed = await Promise.all(Array.from({ length: 12 }, (_, i) => sell(i % 2 ? one : two, sale(1))));
 for (const m of new Set(mixed.filter((r) => r.error).map((r) => `${r.error.code} ${r.error.message}`))) console.log("  refused:", m);

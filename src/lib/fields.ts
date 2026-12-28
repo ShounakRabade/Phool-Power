@@ -13,12 +13,11 @@ export const paidFromField = (a: AccountOption[], p: PartnerOption[], o: { unpai
     ...(o.unpaid ? [{ value: "unpaid:", label: o.unpaid }] : []),
   ],
 });
-export const reasonField: FieldSpec = { name: "reason", label: "Reason", type: "textarea", hint: "Kept in the history for both partners." };
+export const reasonField: FieldSpec = { name: "reason", label: "Reason", type: "textarea", hint: "Kept in the history." };
 export const dateField = (name: string, label: string, min: string, max: string, half?: boolean): FieldSpec => ({ name, label, type: "date", min, max, half });
 
 export const customerFields: FieldSpec[] = [
-  { name: "full_name", label: "Name" }, { name: "phone", label: "Phone", type: "tel", optional: true, half: true }, { name: "birthday", label: "Birthday", type: "date", optional: true, half: true },
-  { name: "email", label: "Email", type: "email", optional: true }, { name: "address", label: "Address", type: "textarea", optional: true }, { name: "notes", label: "Notes", type: "textarea", optional: true, hint: "Favourite flowers, allergies, anniversaries" },
+  { name: "full_name", label: "Name", hint: "Any name you will recognise: “Office on the corner”" }, { name: "notes", label: "Notes", type: "textarea", optional: true, hint: "What they usually buy, how they like to pay" },
 ];
 export const supplierFields: FieldSpec[] = [
   { name: "name", label: "Name" }, { name: "phone", label: "Phone", type: "tel", optional: true }, { name: "address", label: "Address or market", type: "textarea", optional: true }, { name: "notes", label: "Notes", type: "textarea", optional: true },

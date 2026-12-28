@@ -9,11 +9,11 @@ type DbError = { code?: string; message: string; details?: string | null };
 
 function explain(e: DbError): string {
   if (e.code?.startsWith("PP4")) return e.message; // written for people, in the database functions
-  if (e.code === "23505") return /phone/.test(e.message) ? "Another customer already has this phone number" : "That name is already used";
-  if (e.code === "42501" || e.code === "PGRST301") return "Your session has ended. Sign in again.";
+  if (e.code === "23505") return "That name is already used";
+  if (e.code === "42501" || e.code === "PGRST301") return "This login cannot do that. If you were signed out, sign in again.";
   if (e.code === "40P01" || e.code === "40001") return "Someone else was saving at the same moment. Try again.";
   console.error("Database error", e.code, e.message, e.details);
-  return "This could not be saved. Nothing was changed. Try again, and check Settings if it keeps happening.";
+  return "This could not be saved. Nothing was changed. Try again.";
 }
 
 /** Every write in the app goes through here. */
@@ -40,7 +40,7 @@ export async function run(op: Op, values: Record<string, unknown>, id?: string):
     return { ok: true, id: data == null ? null : String(data) };
   } catch (e) {
     console.error("Request failed", e);
-    return { ok: false, message: "The shop database could not be reached. Check your connection and try again." };
+    return { ok: false, offline: true, message: "The shop database could not be reached. Check your connection and try again." };
   }
 }
 

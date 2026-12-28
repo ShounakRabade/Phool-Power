@@ -13,7 +13,7 @@ export default async function Suppliers() {
   return (
     <>
       <PageHeader title="Suppliers" note={owed > 0 ? `You owe ${money(owed)} in total.` : undefined}>{add}</PageHeader>
-      <Rows empty={<Empty title="No suppliers yet" action={add}>Add the markets and wholesalers you buy from.</Empty>} rows={rows.map((s) => ({ key: s.id, href: `/suppliers/${s.id}`, faded: !s.is_active, title: s.name, meta: [s.phone, s.purchases ? `${s.purchases} ${s.purchases === 1 ? "purchase" : "purchases"}, last ${shortDate(s.last_purchase)}` : "Nothing bought yet"].filter(Boolean).join(". "), value: money(s.total_purchased), sub: s.owed > 0 ? <span className="font-semibold text-terracotta">You owe {money(s.owed)}</span> : undefined }))} />
+      <Rows empty={<Empty title="No suppliers yet" action={add}>Add the markets and wholesalers you buy from.</Empty>} rows={rows.map((s) => ({ key: s.id, href: `/suppliers/${s.id}`, faded: !s.is_active, title: s.name, meta: [s.phone, s.purchases ? `${s.purchases} ${s.purchases === 1 ? "purchase" : "purchases"}, last ${shortDate(s.last_purchase)}` : "Nothing bought yet"].filter(Boolean).join(". "), value: money(s.total_purchased), sub: s.owed > 0 ? <span className="font-semibold text-warn">You owe {money(s.owed)}</span> : undefined }))} />
     </>
   );
 }

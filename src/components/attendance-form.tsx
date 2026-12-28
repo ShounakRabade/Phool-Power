@@ -27,7 +27,7 @@ export function AttendanceForm({ date, staff }: { date: string; staff: Staff[] }
                 ? <NumberInput aria-label={`Hours for ${s.full_name}`} suffix="hours" className="w-32" value={rows[s.id].hours} onChange={(v) => set(s.id, { hours: v })} />
                 : <NumberInput aria-label={`Shifts for ${s.full_name}`} suffix="shifts" className="w-32" value={rows[s.id].shifts} onChange={(v) => set(s.id, { shifts: v })} />)}
               <div role="group" aria-label={`Attendance for ${s.full_name}`} className="flex flex-wrap gap-1.5">
-                {statuses.map(([v, label]) => <button key={v} type="button" aria-pressed={rows[s.id].status === v} onClick={() => set(s.id, { status: v })} className={clsx("min-h-11 rounded-md border px-3 text-sm font-semibold", rows[s.id].status === v ? (v === "absent" || v === "unpaid_leave" ? "border-burgundy bg-burgundy text-white" : "border-green bg-green text-white") : "border-field/60 bg-paper hover:bg-leaf")}>{label}</button>)}
+                {statuses.map(([v, label]) => <button key={v} type="button" aria-pressed={rows[s.id].status === v} onClick={() => set(s.id, { status: v })} className={clsx("min-h-11 rounded-md border px-3 text-sm font-semibold", rows[s.id].status === v ? (v === "absent" || v === "unpaid_leave" ? "border-bad bg-bad text-white" : "border-rani bg-rani text-white") : "border-field/60 bg-surface hover:bg-mist")}>{label}</button>)}
               </div>
             </div>
           </li>

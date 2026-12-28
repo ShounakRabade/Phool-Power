@@ -3,10 +3,14 @@
 **Not included**
 - No GST invoices or tax calculation. The GSTIN is stored but not used.
 - No online ordering, delivery tracking, barcode scanning, WhatsApp messages or payment gateway. UPI payments are recorded by hand.
-- One shop, one currency, two partners with equal rights. There is no staff login.
+- One shop, one currency, two partners with equal rights, one admin. A worker login can sell but never sees money beyond the sales.
+- Flowers are drawn, not photographed. A design can also have a photo.
 
 **Works, with conditions**
-- It needs the internet. Without it, the installed app shows an offline page and saves nothing.
+- Selling carries on without signal once the selling screen is open: paid sales wait on that phone and send later. Everything else needs the internet, and opening the app fresh without it shows an offline page.
+- Sales waiting on a phone are only on that phone. Clearing the browser loses them. If someone else sells the last flowers first, the waiting sale is refused and has to be fixed by hand.
+- A quick sale leaves the stock too high until its flowers are added.
+- Hours come from "I am here" and handing over, not from a time clock.
 - Stock cost is averaged in the order purchases are typed in, not by date. When catching up on old entries, go in date order.
 - A cancelled purchase is treated as money returned to whoever paid. There are no supplier credit notes.
 - A month's profit is complete only after payroll is confirmed and rent recorded. The app reminds you but does not guess.

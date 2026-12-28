@@ -11,36 +11,39 @@ Open https://phool-power.vercel.app and sign in with your own email and password
 - **Android, Chrome:** three dots, Add to Home screen, Install.
 - **iPhone, Safari:** Share button, Add to Home Screen.
 
-It opens full screen like any app. It needs the internet to save anything.
+It opens full screen like any app. Open it once while you have internet before relying on it in a weak spot.
 
 ## 3. Set up the shop
 
-Home shows what is left to set up. You can also open it from Settings, Shop setup. Do these four first; the rest can wait.
+Today shows what is left to set up. Do these three first.
 
-1. **Starting capital.** ₹10,000 each. Pick the date the money came in and where it went: Cash, UPI or Bank.
-2. **Flowers and materials.** Add each thing you stock, with its unit (stem, sheet, metre) and, for flowers, how many days it stays fresh. If you buy in bunches, open the item and use Add unit to say how many stems a bunch holds.
-3. **Opening stock.** Record what is on the shelf as purchases, dated the day you bought them. If one of you paid personally, choose that name under Who paid.
-4. **Bouquets.** Add each bouquet, its sizes, prices and what goes into one. This is what takes stock off the shelf when you sell.
+1. **Starting capital.** ₹10,000 each. Pick the date the money came in and where it went.
+2. **Flowers and materials.** Stock, New item. Give each thing its unit (stem, sheet, metre), how many days it stays fresh, and a counter price for one. The app chooses a drawing from the name; you can change the flower and colour. If you buy in bunches, open the item and use Add unit.
+3. **Opening stock.** Market trips, new trip, dated the day you bought it. Tap each flower, set how many and the price.
 
-The shop opened on 4 December 2026. Enter sales and costs since then with their real dates, **in date order, purchases before the sales that used them**. The app keeps your real dates and also notes when each was typed.
+Designs can wait. You can save one while you sell it.
 
-Rent of ₹15,000 is set up as a monthly reminder. It becomes an expense only when you press Record it and say who paid.
+The shop opened on 4 December 2026. Enter sales and costs since then with their real dates, **in date order, market trips before the sales that used them**.
+
+Rent of ₹15,000 is a monthly reminder. It becomes an expense only when you record it and say who paid.
 
 ## 4. Agree on these habits
 
 | When | What | Takes |
 | --- | --- | --- |
-| Morning | Freshness check, discard what has gone | 3 minutes |
-| Every sale | New sale, straight away | under 30 seconds |
-| Every purchase or bill | Record it, and choose who really paid | 1 minute |
-| Evening | Mark attendance, count the drawer, Daily closing | 5 minutes |
-| Once a week | Take a backup, look at who owes money | 5 minutes |
-| Month end | Confirm salaries, record rent, read Profit and loss, then allocate profit | 20 minutes |
+| Opening | Today, I am here | 1 tap |
+| Every sale | Sell: tap the bouquet, tap how they paid | 2 taps |
+| A rush | Just the amount, then how they paid. Flowers later | 3 or 4 taps |
+| Handing over | Today, Hand to the other partner | 1 tap |
+| After the market | Market trip: what you bought, and the fuel | 1 to 2 minutes |
+| Evening | Finish the quick sales, count the drawer, Daily closing | 5 minutes |
+| Once a week | Plan turns, look at Insights, take a backup | 10 minutes |
+| Month end | Confirm salaries, record rent, then allocate profit | 20 minutes |
 
 ## 5. Three things people get wrong
 
-- **Money you put in is not a sale.** Use Partner ledger, Add contribution.
-- **Paid from your own pocket?** Choose your name under who paid. The shop then owes you, and Reimburse pays you back. Do not also add it as a contribution.
-- **Buying stock is not an expense.** It goes under Purchases. It becomes a cost when it is sold or thrown away.
+- **Money you put in is not a sale.** Use Partners, Add contribution.
+- **Paid from your own pocket?** Choose "your own money" under who paid. The shop then owes you, and Reimburse pays you back.
+- **UPI Atharva and UPI Sarwate are the shop's money**, wherever the QR code points. They show which account it landed in. Rename them under Settings, Accounts.
 
-Made a mistake? Correct it or cancel it. Nothing is lost, and nobody can quietly delete anything, including you.
+Made a mistake? Undo within four seconds, or correct or cancel it later. Nothing is lost, and nobody can quietly delete anything, including you.

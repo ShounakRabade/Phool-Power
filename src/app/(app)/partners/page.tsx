@@ -17,8 +17,8 @@ export default async function Partners() {
   const t = today();
   const [summary, txns, allocations, paidBy] = await Promise.all([
     must<PartnerSummary[]>(db.from("partner_overview").select("*").order("slot")),
-    must<T[]>(db.from("partner_transactions").select("id, txn_date, kind, amount, notes, status, entered_at, reversal_reason, partner:partners!partner_id(full_name), account:cash_accounts(name), by:partners!entered_by(full_name)").order("txn_date", { ascending: false }).order("entered_at", { ascending: false }).limit(200)),
-    must<Al[]>(db.from("profit_allocations").select("id, period_start, period_end, net_profit, status, by:partners(full_name)").order("period_start", { ascending: false })),
+    must<T[]>(db.from("partner_transactions").select("id, txn_date, kind, amount, notes, status, entered_at, reversal_reason, partner:partners!partner_id(full_name), account:cash_accounts(name), by:members!entered_by(full_name)").order("txn_date", { ascending: false }).order("entered_at", { ascending: false }).limit(200)),
+    must<Al[]>(db.from("profit_allocations").select("id, period_start, period_end, net_profit, status, by:members!entered_by(full_name)").order("period_start", { ascending: false })),
     must<{ id: number; debit: number; credit: number; partner_id: string; entry: { txn_date: string; description: string; kind: string; is_reversal: boolean; source_table: string; source_id: string } }[]>(db.from("journal_lines").select("id, debit, credit, partner_id, entry:journal_entries!inner(txn_date, description, kind, is_reversal, source_table, source_id)").eq("account_code", "2200").neq("entry.kind", "reimbursement").order("id", { ascending: false }).limit(50)),
   ]);
   const live = allocations.filter((a) => a.status === "active");
@@ -40,12 +40,12 @@ export default async function Partners() {
         <FormButton tone="quiet" label="Pay out profit" title="Pay out profit" description="Only profit that has already been allocated can be paid out." {...form("Record payout")} extra={{ kind: "profit_distribution" }} />
       </div>
       <div className="grid gap-4 md:grid-cols-2">
-        {summary.map((p, i) => (
-          <section key={p.id} className={`rounded-lg p-6 ${i ? "bg-petal" : "bg-pollen"}`} aria-labelledby={`p${p.slot}`}>
-            <h2 id={`p${p.slot}`} className="text-xl">{p.full_name}</h2><p>{p.ownership_pct}% owner</p>
-            <Figures className="mt-4 [&_dt]:text-ink *:border-ink/15 divide-ink/15 border-ink/15" items={[
+        {summary.map((p) => (
+          <section key={p.id} className="panel p-5" aria-labelledby={`p${p.slot}`}>
+            <div className="flex items-start justify-between gap-4"><div><h2 id={`p${p.slot}`} className="text-xl">{p.full_name}</h2><p className="text-soft">{p.ownership_pct}% owner</p></div><p className="text-right"><span className="display-num block text-3xl">{money(p.capital_balance)}</span><span className="text-sm text-soft">in the shop</span></p></div>
+            <Figures className="mt-4 rounded-none border-0 border-t px-0" items={[
               { label: "Capital put in", value: money(p.contributed) }, { label: "Withdrawn", value: money(p.withdrawn) }, { label: "Profit allocated", value: money(p.profit_allocated) }, { label: "Profit paid out", value: money(p.profit_distributed) },
-              { label: "Balance in the shop", value: money(p.capital_balance), strong: true }, { label: "Paid for the shop personally", value: money(p.paid_personally) }, { label: "Reimbursed", value: money(p.reimbursed) }, { label: "Shop owes them back", value: money(p.reimbursement_due), strong: true },
+              { label: "Paid for the shop personally", value: money(p.paid_personally) }, { label: "Reimbursed", value: money(p.reimbursed) }, { label: "Shop owes them back", value: money(p.reimbursement_due), strong: true },
             ]} />
           </section>
         ))}
@@ -61,11 +61,11 @@ export default async function Partners() {
         <div>
           <Section title="Profit allocations">
             {live.map((a, i) => now[i].net_profit !== a.net_profit && <div key={a.id} className="mb-3"><Notice>Entries for {shortDate(a.period_start)} to {shortDate(a.period_end)} changed after profit was allocated. It was {money(a.net_profit)} and is now {money(now[i].net_profit)}. Undo the allocation and make it again to correct the shares.</Notice></div>)}
-            <Rows empty={<p className="border-y border-line py-4 text-soft">No profit allocated yet.</p>} rows={allocations.map((a) => ({ key: a.id, faded: a.status !== "active", title: `${longDate(a.period_start)} to ${longDate(a.period_end)}`, meta: `By ${a.by.full_name}${a.status !== "active" ? ". Reversed" : ""}`, value: money(a.net_profit),
+            <Rows empty={<p className="panel px-4 py-4 text-soft">No profit allocated yet.</p>} rows={allocations.map((a) => ({ key: a.id, faded: a.status !== "active", title: `${longDate(a.period_start)} to ${longDate(a.period_end)}`, meta: `By ${a.by.full_name}${a.status !== "active" ? ". Reversed" : ""}`, value: money(a.net_profit),
               action: a.status === "active" ? <FormButton tone="quiet" className="px-3 text-sm" label="Undo" title="Undo this allocation" op="reverse_allocation" submit="Reverse allocation" success="Allocation reversed" extra={{ allocation_id: a.id }} fields={[reasonField]} /> : undefined }))} />
           </Section>
           <Section title="Paid from their own pocket">
-            <Rows empty={<p className="border-y border-line py-4 text-soft">Nothing yet. When a partner pays for something, choose their name under “Paid from”.</p>} rows={paidBy.map((l) => ({ key: String(l.id), href: link(l.entry.source_table, l.entry.source_id), title: l.entry.description, meta: `${owners.find((p) => p.id === l.partner_id)?.full_name}, ${shortDate(l.entry.txn_date)}`, value: money(l.credit - l.debit) }))} />
+            <Rows empty={<p className="panel px-4 py-4 text-soft">Nothing yet. When a partner pays for something, choose their name under “Paid from”.</p>} rows={paidBy.map((l) => ({ key: String(l.id), href: link(l.entry.source_table, l.entry.source_id), title: l.entry.description, meta: `${owners.find((p) => p.id === l.partner_id)?.full_name}, ${shortDate(l.entry.txn_date)}`, value: money(l.credit - l.debit) }))} />
           </Section>
         </div>
       </div>

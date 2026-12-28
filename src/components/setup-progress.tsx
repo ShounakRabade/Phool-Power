@@ -1,17 +1,18 @@
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { button } from "@/components/ui";
 import { setupLeft, setupSteps, type SetupStatus } from "@/lib/setup";
 
 export function SetupProgress({ status }: { status: SetupStatus }) {
-  const left = setupLeft(status);
+  const left = setupLeft(status), done = setupSteps.length - left.length;
   if (!left.length) return null;
   return (
-    <section className="mb-8 flex flex-wrap items-center justify-between gap-5 rounded-lg bg-pollen p-6" aria-labelledby="setup">
-      <div>
-        <h2 id="setup" className="text-xl">Set up the shop</h2>
-        <p className="mt-1">{setupSteps.length - left.length} of {setupSteps.length} done. Next: {left[0].title.toLowerCase()}.</p>
-      </div>
-      <Link href="/setup" className={button("primary")}>{left.length === setupSteps.length ? "Start setup" : "Continue setup"}</Link>
-    </section>
+    <Link href="/setup" className="press panel flex items-center gap-4 p-4 hover:border-field">
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">Finish setting up the shop</span>
+        <span className="block text-sm text-soft">{done} of {setupSteps.length} done. Next: {left[0].title.toLowerCase()}</span>
+        <span className="mt-2 flex gap-1" aria-hidden="true">{setupSteps.map((s, i) => <span key={s.key} className={`h-1.5 flex-1 rounded-full ${i < done ? "bg-rani" : "bg-mist"}`} />)}</span>
+      </span>
+      <ChevronRight className="size-4 shrink-0 text-field" aria-hidden="true" />
+    </Link>
   );
 }

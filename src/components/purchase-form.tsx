@@ -73,7 +73,7 @@ export function PurchaseForm({ items, units, suppliers: initialSuppliers, accoun
                   onCreate={async (name) => { if (!name.trim()) return; const r = await run("save:suppliers", { name }).catch(() => ({ ok: false as const, message: "No connection. Try again." })); if (!r.ok) return setError(r); setSuppliers((s) => [...s, { id: r.id!, name }]); setSupplier(r.id!); }} /></div>
               <div><Label htmlFor="p-date">Purchase date</Label><input id="p-date" type="date" min={opened} max={today} disabled={Boolean(draft)} value={date} onChange={(e) => moveDate(e.target.value)} className="control" /></div>
             </div>
-            {date && date !== today && !draft && <p className="rounded-md bg-pollen px-4 py-3">Earlier purchase, dated <strong>{longDate(date)}</strong>. It will also show that you entered it today.</p>}
+            {date && date !== today && !draft && <p className="rounded-md bg-warn-tint px-4 py-3">Earlier purchase, dated <strong>{longDate(date)}</strong>. It will also show that you entered it today.</p>}
             <div>
               <h2 className="mb-2 text-[1.375rem]">What you bought</h2>
               <ul className="divide-y divide-line border-t border-line">
@@ -85,7 +85,7 @@ export function PurchaseForm({ items, units, suppliers: initialSuppliers, accoun
                   return (
                     <li key={l.key} className="py-4">
                       <div className="flex items-center justify-between gap-3"><span className="font-semibold">{item?.name ?? "Archived item"}</span><span className="flex items-center gap-1"><span className="font-bold">{money(rupees(lineTotal(l.quantity, l.unit_price)))}</span>
-                        <button type="button" aria-label={`Remove ${item?.name}`} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} className="-mr-2 flex size-11 items-center justify-center text-soft hover:text-burgundy"><Trash2 className="size-4" /></button></span></div>
+                        <button type="button" aria-label={`Remove ${item?.name}`} onClick={() => setLines((ls) => ls.filter((x) => x.key !== l.key))} className="-mr-2 flex size-11 items-center justify-center text-soft hover:text-bad"><Trash2 className="size-4" /></button></span></div>
                       <div className="mt-1 grid grid-cols-2 gap-3 sm:grid-cols-4">
                         <div><Label htmlFor={`q${l.key}`}>Quantity</Label><NumberInput id={`q${l.key}`} aria-invalid={Boolean(bad("quantity"))} value={l.quantity} onChange={(v) => change(l.key, { quantity: v })} /></div>
                         <div><Label htmlFor={`u${l.key}`}>Unit</Label><select id={`u${l.key}`} className="control" value={l.unit_name} onChange={(e) => change(l.key, { unit_name: e.target.value })}><option value={item?.stock_unit}>{item?.stock_unit}</option>{own.map((u) => <option key={u.unit_name} value={u.unit_name}>{u.unit_name} of {u.factor}</option>)}</select></div>
@@ -101,16 +101,16 @@ export function PurchaseForm({ items, units, suppliers: initialSuppliers, accoun
               <div className="border-t border-line pt-4"><SearchSelect value="" placeholder={lines.length ? "Add another item" : "Add a flower or material"} options={itemOptions(items)} onChange={(id) => id && setLines((ls) => [...ls, fresh(id, key.current++)])} /></div>
             </div>
           </div>
-          <div className="space-y-5 self-start rounded-lg border border-line bg-paper p-5 lg:sticky lg:top-10">
+          <div className="space-y-5 self-start rounded-lg border border-line bg-surface p-5 lg:sticky lg:top-10">
             <div className="flex items-baseline justify-between"><span className="font-bold">Total</span><span className="display-num text-3xl">{money(total)}</span></div>
             <div role="group" aria-label="Payment">
-              <div className="mb-3 grid grid-cols-3 rounded-md bg-leaf p-1">{([["full", "Paid"], ["part", "Part or split"], ["later", "Unpaid"]] as const).map(([m, label]) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={clsx("min-h-10 rounded-sm px-1 text-sm font-semibold", mode === m ? "bg-paper" : "text-soft")}>{label}</button>)}</div>
+              <div className="mb-3 grid grid-cols-3 rounded-md bg-mist p-1">{([["full", "Paid"], ["part", "Part or split"], ["later", "Unpaid"]] as const).map(([m, label]) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={clsx("min-h-10 rounded-sm px-1 text-sm font-semibold", mode === m ? "bg-surface" : "text-soft")}>{label}</button>)}</div>
               {mode === "full" && <select aria-label="Paid from" className="control" value={paidFrom} onChange={(e) => setPaidFrom(e.target.value)}><option value="">Who paid?</option>{payers.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select>}
               {mode === "part" && <div className="space-y-2">{parts.map((x, i) => (
                 <div key={i} className="grid grid-cols-2 gap-2"><NumberInput prefix="₹" aria-label={`Payment ${i + 1} amount`} value={x.amount} onChange={(v) => setParts((ps) => ps.map((y, j) => (j === i ? { ...y, amount: v } : y)))} />
                   <select aria-label={`Payment ${i + 1} from`} className="control" value={x.paid_from} onChange={(e) => setParts((ps) => ps.map((y, j) => (j === i ? { ...y, paid_from: e.target.value } : y)))}><option value="">Who paid?</option>{payers.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}</select></div>))}
                 {parts.length < 5 && <button type="button" className={button("link")} onClick={() => setParts((p) => [...p, { amount: "", paid_from: "" }])}>Add another payment</button>}</div>}
-              {balance !== 0 && <p className={clsx("mt-3 flex justify-between font-semibold", balance < 0 && "text-burgundy")}><span>{balance < 0 ? "Paid too much" : "You will owe"}</span><span>{money(Math.abs(balance))}</span></p>}
+              {balance !== 0 && <p className={clsx("mt-3 flex justify-between font-semibold", balance < 0 && "text-bad")}><span>{balance < 0 ? "Paid too much" : "You will owe"}</span><span>{money(Math.abs(balance))}</span></p>}
             </div>
             <div><Label htmlFor="p-bill" optional>Bill number</Label><input id="p-bill" className="control" value={bill} onChange={(e) => setBill(e.target.value)} /></div>
             <div><Label htmlFor="p-notes" optional>Note</Label><input id="p-notes" className="control" value={notes} onChange={(e) => setNotes(e.target.value)} /></div>

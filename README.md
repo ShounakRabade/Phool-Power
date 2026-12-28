@@ -1,8 +1,8 @@
 # Phool Power
 
-The working book for a two-partner flower shop: sales, stock by batch, purchases, bouquet recipes, expenses, payroll, partner money, daily closing and reports. It runs in the browser and installs on a phone like an app.
+The till and working book for a two-partner flower shop: bouquets drawn as you build them, bargaining, rush-hour selling that works without signal, stock by batch, market trips, turns at the counter, expenses, payroll, partner money, daily closing and reports. It runs in the browser and installs on a phone like an app.
 
-Live at https://phool-power.vercel.app (partners only, there is no registration).
+Live at https://phool-power.vercel.app (invited people only, there is no registration).
 
 | Read this | For |
 | --- | --- |
@@ -22,7 +22,7 @@ Needs Node 22 or later and Docker.
 npm install
 npx supabase start          # prints a local URL and publishable key
 cp .env.example .env.local  # paste those two values in
-tests/e2e/reset.sh          # wipes the LOCAL database and adds two test logins
+tests/e2e/reset.sh          # wipes the LOCAL database and adds four test logins
 npm run dev                 # http://127.0.0.1:3000
 ```
 
@@ -31,4 +31,6 @@ npm run dev                 # http://127.0.0.1:3000
 - Next.js and TypeScript, Tailwind, Supabase (Postgres, sign-in, file storage), hosted on Vercel in Mumbai.
 - Every amount comes from one double-entry ledger in Postgres. Screens never add up money themselves.
 - Money and stock can only be changed by database functions in `supabase/migrations`. The browser has no permission to write those tables, so a bug in a screen cannot corrupt the books.
-- `src/app` holds the screens, `src/lib/ops.ts` the list of things a partner can do, `tests` the checks.
+- The flowers are drawings in `src/components/flora.tsx`; `src/components/bouquet.tsx` arranges them from the stems in a sale or recipe.
+- `src/components/till.tsx` is the selling screen and `src/components/outbox.tsx` keeps paid sales on the phone until the database has them.
+- `src/app` holds the screens, `src/lib/ops.ts` the list of things a person can do, `tests` the checks.

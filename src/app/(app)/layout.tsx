@@ -1,15 +1,18 @@
 import type { ReactNode } from "react";
+import { FloraSprite } from "@/components/flora";
 import { BottomNav, Sidebar } from "@/components/nav";
+import { OutboxProvider } from "@/components/outbox";
 import { me } from "@/lib/data";
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
-  const partner = await me();
+  const who = await me();
   return (
-    <>
-      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-forest focus:px-4 focus:py-3 focus:text-ivory">Skip to content</a>
-      <Sidebar name={partner.full_name} />
-      <main id="content" className="px-4 pb-28 pt-6 md:px-8 lg:ml-60 lg:px-10 lg:pb-16 lg:pt-10"><div className="mx-auto max-w-6xl">{children}</div></main>
-      <BottomNav />
-    </>
+    <OutboxProvider who={who.id}>
+      <FloraSprite />
+      <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-3 focus:text-white">Skip to content</a>
+      <Sidebar name={who.full_name} role={who.role} />
+      <main id="content" className="px-4 pb-32 pt-5 has-[[data-till]]:p-0 md:px-8 lg:ml-60 lg:px-10 lg:pb-16 lg:pt-9"><div className="mx-auto max-w-6xl has-[[data-till]]:max-w-none">{children}</div></main>
+      <BottomNav role={who.role} />
+    </OutboxProvider>
   );
 }

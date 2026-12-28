@@ -14,7 +14,7 @@ Needs this repository, Node and Docker on a computer.
    DB_URL='postgresql://...' PROJECT_REF=vjnrrdbnijhsuyyjeroq scripts/backup.sh
    ```
 
-This writes `backups/<date>/` with all records, logins, receipts and photos. The folder contains customer phone numbers and salaries. Keep it somewhere private; git ignores it.
+This writes `backups/<date>/` with all records, logins, receipts and photos. The folder contains names, emails and salaries. Keep it somewhere private; git ignores it.
 
 As a lighter habit, open Reports each month and download the Full journal as a CSV. It holds every accounting entry, but it cannot rebuild the app on its own.
 

@@ -3,10 +3,12 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { FormButton } from "@/components/form";
 import { FreshnessTag } from "@/components/brand";
+import { Head } from "@/components/flora";
 import { History } from "@/components/history";
 import { RemoveUnit } from "@/components/remove-unit";
 import { button, Empty, Figures, PageHeader, Rows, Section, Tag } from "@/components/ui";
 import { must, shop, settings } from "@/lib/data";
+import { appearance } from "@/lib/flora";
 import { dateField, reasonField, strings, wastageReasons } from "@/lib/fields";
 import { expiryText, longDate, money, qty, shortDate, today, withUnit } from "@/lib/format";
 import { itemFields } from "@/lib/item-fields";
@@ -26,17 +28,17 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
   const [batches, units, movements, categories, suppliers, employees, wasted] = await Promise.all([
     must<Batch[]>(db.from("batch_overview").select("*").eq("item_id", id).order("expiry_date", { nullsFirst: false }).order("received_on").limit(200)),
     must<{ id: string; unit_name: string; factor: number }[]>(db.from("inventory_item_units").select("id, unit_name, factor").eq("item_id", id).order("factor")),
-    must<Move[]>(db.from("inventory_movements").select("id, kind, is_reversal, quantity, value, txn_date, source_table, source_id, batch:inventory_batches(batch_no), by:partners(full_name)").eq("item_id", id).order("id", { ascending: false }).limit(40)),
+    must<Move[]>(db.from("inventory_movements").select("id, kind, is_reversal, quantity, value, txn_date, source_table, source_id, batch:inventory_batches(batch_no), by:members!entered_by(full_name)").eq("item_id", id).order("id", { ascending: false }).limit(40)),
     must<{ id: string; name: string; kind: string }[]>(db.from("inventory_categories").select("id, name, kind").order("sort")),
     must<{ id: string; name: string }[]>(db.from("suppliers").select("id, name").order("name")),
     must<{ id: string; full_name: string }[]>(db.from("employees").select("id, full_name").eq("is_active", true).order("full_name")),
-    must<{ id: string; quantity: number; value: number; reason: string; wasted_on: string; status: string; notes: string | null; by: { full_name: string }; employee: { full_name: string } | null }[]>(db.from("wastage_records").select("id, quantity, value, reason, wasted_on, status, notes, by:partners(full_name), employee:employees(full_name)").eq("item_id", id).order("wasted_on", { ascending: false }).limit(20)),
+    must<{ id: string; quantity: number; value: number; reason: string; wasted_on: string; status: string; notes: string | null; by: { full_name: string }; employee: { full_name: string } | null }[]>(db.from("wastage_records").select("id, quantity, value, reason, wasted_on, status, notes, by:members!entered_by(full_name), employee:employees(full_name)").eq("item_id", id).order("wasted_on", { ascending: false }).limit(20)),
   ]);
   const t = today(), u = item.stock_unit, open = batches.filter((b) => b.quantity_remaining > 0);
   return (
     <>
-      <PageHeader title={item.name} back={{ href: "/inventory", label: "Inventory" }} note={<span className="flex flex-wrap items-center gap-2">{item.category_name}{!item.is_active && <Tag>Archived</Tag>}{item.is_low && <Tag tone="warn">Running low</Tag>}</span>}>
-        <Link href={`/purchases/new?item=${id}`} className={button()}>Record purchase</Link>
+      <PageHeader title={<span className="flex items-center gap-3"><Head {...appearance({ ...item, category: item.category_name, kind: item.category_kind })} className="size-14 shrink-0" />{item.name}</span>} back={{ href: "/inventory", label: "Stock" }} note={<span className="flex flex-wrap items-center gap-2">{item.category_name}{!item.is_active && <Tag>Archived</Tag>}{item.is_low && <Tag tone="warn">Running low</Tag>}</span>}>
+        <Link href={`/trips/new?item=${id}`} className={button()}>Buy more</Link>
         <FormButton tone="quiet" label="Stock count" title="Stock count" description={`The books say ${withUnit(item.on_hand, u)}. Enter what is really there.`} op="record_stock_count" submit="Save count" success="Stock corrected" extra={{ item_id: id }} initial={{ date: t }}
           fields={[{ name: "counted_quantity", label: "Counted", type: "number", unit: u }, dateField("date", "Date counted", info.commencement_date, t), reasonField]} />
         <FormButton tone="quiet" label="Edit" title={`Edit ${item.name}`} op="save:inventory_items" id={id} submit="Save changes" success="Changes saved" initial={strings(item)} fields={[...itemFields(categories, suppliers), { name: "is_active", label: "In use", type: "check", hint: "Untick to hide it from sales and purchases. Its history stays." }]} />
@@ -52,7 +54,7 @@ export default async function ItemPage({ params }: { params: Promise<{ id: strin
             }))} />
           </Section>
           <Section title="Movements">
-            <Rows empty={<p className="border-y border-line py-4 text-soft">No stock has moved yet.</p>} rows={movements.map((m) => ({
+            <Rows empty={<p className="panel px-4 py-4 text-soft">No stock has moved yet.</p>} rows={movements.map((m) => ({
               key: String(m.id), href: sources[m.source_table] ? `${sources[m.source_table]}${m.source_id}` : undefined, title: `${moves[m.kind] ?? m.kind}${m.is_reversal ? ", reversed" : ""}`,
               meta: `${shortDate(m.txn_date)}, batch ${m.batch.batch_no}, by ${m.by.full_name.split(" ")[0]}`, value: `${m.quantity > 0 ? "+" : "−"}${withUnit(Math.abs(m.quantity), u)}`, sub: money(Math.abs(m.value)),
             }))} />

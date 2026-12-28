@@ -5,16 +5,16 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Bloom } from "@/components/brand";
 
-type Tone = "primary" | "marigold" | "quiet" | "danger" | "link";
+type Tone = "primary" | "dark" | "quiet" | "danger" | "link";
 export const button = (tone: Tone = "primary", className?: string) =>
   twMerge(clsx(
-    "inline-flex min-h-11 whitespace-nowrap items-center justify-center gap-2 rounded-md px-4 text-[0.9375rem] font-semibold transition-colors disabled:opacity-55",
+    "press inline-flex min-h-11 whitespace-nowrap items-center justify-center gap-2 rounded-md px-4 text-base font-semibold disabled:opacity-50",
     {
-      "bg-green text-white hover:bg-green-deep": tone === "primary",
-      "bg-marigold text-forest hover:bg-[#dfa638]": tone === "marigold",
-      "border border-field/60 bg-paper text-forest hover:bg-leaf": tone === "quiet",
-      "border border-burgundy/40 bg-paper text-burgundy hover:bg-petal": tone === "danger",
-      "min-h-8 px-0 text-green underline decoration-sage underline-offset-4 hover:decoration-green": tone === "link",
+      "bg-rani text-white hover:bg-rani-deep": tone === "primary",
+      "bg-ink text-white hover:bg-wine-2": tone === "dark",
+      "border border-line bg-surface text-ink hover:bg-mist": tone === "quiet",
+      "border border-bad/40 bg-surface text-bad hover:bg-bad-tint": tone === "danger",
+      "min-h-8 px-0 text-rani underline decoration-rani/30 underline-offset-4 hover:decoration-rani": tone === "link",
     },
     className,
   ));
@@ -23,8 +23,8 @@ export function PageHeader({ title, children, back, note }: { title: ReactNode; 
   return (
     <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
       <div className="min-w-0">
-        {back && <Link href={back.href} className="mb-2 inline-flex min-h-8 items-center text-sm font-semibold text-soft hover:text-forest">Back to {back.label}</Link>}
-        <h1 className="text-3xl md:text-[2.5rem]">{title}</h1>
+        {back && <Link href={back.href} className="mb-2 inline-flex min-h-8 items-center text-sm font-semibold text-soft hover:text-ink">Back to {back.label}</Link>}
+        <h1 className="text-[2rem] md:text-[2.5rem]">{title}</h1>
         {note && <div className="mt-2 max-w-prose text-soft">{note}</div>}
       </div>
       {children && <div className="no-print flex flex-wrap gap-2">{children}</div>}
@@ -47,7 +47,7 @@ export function Section({ title, action, children, className, id }: { title: Rea
 export function Tag({ tone = "plain", children }: { tone?: "plain" | "good" | "warn" | "bad"; children: ReactNode }) {
   return (
     <span className={clsx("inline-flex items-center whitespace-nowrap rounded-sm px-1.5 py-0.5 text-[0.8125rem] font-semibold leading-5",
-      { "bg-line/60 text-forest": tone === "plain", "bg-leaf text-green-deep": tone === "good", "bg-pollen text-[#6b4a08]": tone === "warn", "bg-petal text-burgundy": tone === "bad" })}>
+      { "bg-mist text-ink": tone === "plain", "bg-good-tint text-good": tone === "good", "bg-warn-tint text-warn": tone === "warn", "bg-bad-tint text-bad": tone === "bad" })}>
       {children}
     </span>
   );
@@ -59,15 +59,16 @@ export function PaymentTag({ status, cancelled }: { status: string; cancelled?: 
   return <Tag tone="warn">{status === "pending" ? "Payment pending" : "Unpaid"}</Tag>;
 }
 
-export type Row = { key: string; href?: string; lead?: ReactNode; title: ReactNode; meta?: ReactNode; value?: ReactNode; sub?: ReactNode; action?: ReactNode; faded?: boolean };
+export type Row = { key: string; art?: ReactNode; href?: string; lead?: ReactNode; title: ReactNode; meta?: ReactNode; value?: ReactNode; sub?: ReactNode; action?: ReactNode; faded?: boolean };
 /** The one list pattern: what it is on the left, how much on the right. Works from 320px up. */
 export function Rows({ rows, empty }: { rows: Row[]; empty?: ReactNode }) {
   if (!rows.length) return <>{empty ?? null}</>;
   return (
-    <ul className="divide-y divide-line border-y border-line">
+    <ul className="panel divide-y divide-line px-4">
       {rows.map((r) => {
         const body = (
           <>
+            {r.art && <span className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-md bg-wine text-blush">{r.art}</span>}
             {r.lead && <span className="shrink-0 max-sm:hidden">{r.lead}</span>}
             <span className="min-w-0 flex-1">
               {r.lead && <span className="mb-0.5 block sm:hidden">{r.lead}</span>}
@@ -85,7 +86,7 @@ export function Rows({ rows, empty }: { rows: Row[]; empty?: ReactNode }) {
         return (
           <li key={r.key} className={clsx("flex items-center gap-3", r.faded && "opacity-65")}>
             {r.href ? (
-              <Link href={r.href} className="group -mx-2 flex min-h-15 min-w-0 flex-1 items-center gap-3 rounded-sm px-2 py-2.5 hover:bg-leaf/60">
+              <Link href={r.href} className="group -mx-2 flex min-h-15 min-w-0 flex-1 items-center gap-3 rounded-sm px-2 py-2.5 hover:bg-mist/70">
                 {body}
                 <ChevronRight className="size-4 shrink-0 text-field" aria-hidden="true" />
               </Link>
@@ -102,8 +103,8 @@ export function Rows({ rows, empty }: { rows: Row[]; empty?: ReactNode }) {
 
 export function Empty({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-start gap-3 rounded-lg bg-leaf/55 p-6 sm:flex-row sm:items-center sm:gap-5">
-      <Bloom petals={3} className="size-11 text-sage" />
+    <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-field/60 p-6 sm:flex-row sm:items-center sm:gap-5">
+      <Bloom petals={3} className="size-11 text-faint" />
       <div className="flex-1">
         <p className="display text-lg">{title}</p>
         {children && <p className="mt-1 max-w-prose text-soft">{children}</p>}
@@ -115,7 +116,7 @@ export function Empty({ title, children, action }: { title: string; children?: R
 
 export function Notice({ tone = "warn", children, action }: { tone?: "warn" | "bad" | "info"; children: ReactNode; action?: ReactNode }) {
   return (
-    <div className={clsx("flex flex-wrap items-center justify-between gap-3 rounded-md px-4 py-3", { "bg-pollen": tone === "warn", "bg-petal text-burgundy": tone === "bad", "bg-leaf": tone === "info" })}>
+    <div className={clsx("flex flex-wrap items-center justify-between gap-3 rounded-md px-4 py-3", { "bg-warn-tint text-warn": tone === "warn", "bg-bad-tint text-bad": tone === "bad", "border border-line bg-surface": tone === "info" })}>
       <div className="min-w-0 max-w-prose flex-1 basis-60">{children}</div>
       {action}
     </div>
@@ -125,11 +126,11 @@ export function Notice({ tone = "warn", children, action }: { tone?: "warn" | "b
 /** Label and figure pairs, set like a bill rather than a wall of tiles. */
 export function Figures({ items, className }: { items: { label: ReactNode; value: ReactNode; strong?: boolean; href?: string; note?: ReactNode }[]; className?: string }) {
   return (
-    <dl className={twMerge("divide-y divide-line border-y border-line", className)}>
+    <dl className={twMerge("panel divide-y divide-line px-4", className)}>
       {items.map((i, n) => (
         <div key={n} className={clsx("flex items-baseline justify-between gap-4 py-2.5", i.strong && "font-bold")}>
           <dt className={i.strong ? undefined : "text-soft"}>
-            {i.href ? <Link href={i.href} className="underline decoration-line underline-offset-4 hover:decoration-green">{i.label}</Link> : i.label}
+            {i.href ? <Link href={i.href} className="underline decoration-field/50 underline-offset-4 hover:decoration-rani">{i.label}</Link> : i.label}
             {i.note && <span className="block text-sm font-normal text-soft">{i.note}</span>}
           </dt>
           <dd className="shrink-0 text-right font-semibold">{i.value}</dd>
@@ -145,7 +146,7 @@ export function Tabs({ items, label }: { items: { href: string; label: string; a
       <ul className="flex w-max gap-1">
         {items.map((i) => (
           <li key={i.href}>
-            <Link href={i.href} aria-current={i.active ? "page" : undefined} className={clsx("inline-flex min-h-10 items-center rounded-md px-3.5 font-semibold", i.active ? "bg-forest text-ivory" : "text-soft hover:bg-leaf hover:text-forest")}>{i.label}</Link>
+            <Link href={i.href} aria-current={i.active ? "page" : undefined} className={clsx("inline-flex min-h-10 items-center rounded-md px-3.5 font-semibold", i.active ? "bg-ink text-white" : "text-soft hover:bg-mist hover:text-ink")}>{i.label}</Link>
           </li>
         ))}
       </ul>

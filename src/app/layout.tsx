@@ -13,14 +13,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   formatDetection: { telephone: false },
 };
-export const viewport: Viewport = { themeColor: "#faf8f1", viewportFit: "cover" };
+export const viewport: Viewport = { themeColor: "#f5f3f3", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en-IN">
       <body>
         {children}
-        <Toaster position="top-center" toastOptions={{ style: { background: "#23352a", color: "#faf8f1", border: 0, fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: "0.9375rem" } }} />
+        <Toaster position="top-center" toastOptions={{ style: { background: "#25151d", color: "#ffffff", border: 0, fontFamily: "var(--font-sans)", fontWeight: 600, fontSize: "1rem" } }} />
         <InstallWorker />
       </body>
     </html>

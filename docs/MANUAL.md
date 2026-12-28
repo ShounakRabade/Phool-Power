@@ -1,56 +1,61 @@
 # User manual
 
-On a phone, the bar at the bottom has Home, Sales, Inventory, Customers and More. On a computer, everything is in the green panel on the left. Anything with a rupee sign can be typed without commas.
+On a phone, the bar at the bottom has Today, Stock, Sell, Insights and More. On a computer, everything is on the left. Nobody is ever asked for a customer's phone number.
+
+## Today
+
+The day's bouquets stand on a shelf with their prices. Tap one to see it, collect money, correct it or cancel it. Below are who is at the counter and the few things that need doing.
 
 ## Sell
 
-**New sale** (the marigold button).
+1. **Tap a design**, or tap flowers and wraps and watch the bouquet grow. **Same as last** repeats the previous one.
+2. **Tap Cash, UPI Atharva or UPI Sarwate.** That is the whole sale. The bouquet leaves, the next customer is ready, and **Undo** stays for four seconds.
 
-1. Tap a bouquet size. Tap again for another one. Change the quantity or price on the slip if you agreed something different.
-2. **Custom bouquet:** pick the flowers and materials that go in, and set the price. **Delivery or other charge** adds to the bill without using stock.
-3. On a phone, press Take payment. Choose the customer if you want to remember them; type a new name or number to add someone.
-4. Choose how they pay:
-   - **Paid in full:** pick Cash, UPI, Bank or Other.
-   - **Part or split:** enter each amount. Use this for half cash, half UPI, or an advance.
-   - **Pay later:** needs a customer, so you know who owes you.
-5. Complete sale. The slip clears for the next customer.
+**Bargaining.** Tap the price tag. Slide, tap a round price or type what you agreed. It shows how much you gave away and warns you below what the flowers cost. Set a lowest margin under Settings, Bargaining.
 
-Discount, a note, or an earlier date are behind "Add discount, note or another date".
+**Keep this design**, in the same place, adds the bouquet to your designs at the asking price.
 
-If it says **Not enough stock**, the app shows what is short. Record the missing purchase, or do a stock count if the shelf disagrees.
+**Several customers at once.** Next customer starts another slip. Tap between them in any order; they survive a locked phone or a restart.
 
-**Afterwards**, open the sale from Sales:
-- **Collect payment** when they pay the balance.
-- **Correct sale** to change anything. The original is cancelled on its own date and replaced.
-- **Cancel sale** gives a refund and puts the stock back. Untick the box if the flowers cannot be reused, and they are recorded as wastage.
+**A big rush.** Just the amount: type it, tap how they paid. The sale waits under **To finish** until someone adds the flowers. Until then the stock is too high by those flowers.
 
-## Buy stock
+**No signal.** Keep selling. Sales wait on the phone and send themselves. A band at the top says how many are waiting. Do not clear the browser or sign out until it has gone.
 
-**Purchases, Record purchase.** Choose the date, supplier, items, quantity, unit and price. Flowers get an expiry date from the item; change it if this batch is better or worse. Then say who paid: a shop account, a partner personally, part now, or pay later.
+**Split or later.** Part cash, part UPI, or money still owed. For a balance, write who owes it in any words you will recognise: "Blue scooter".
 
-Open a purchase to pay the supplier, correct it or cancel it. A purchase cannot be cancelled once its stock has been used.
+**The three dots** hold delivery charges, a note, and an earlier date.
 
-## Look after stock
+Regulars are optional names for people you know. There is no phone number to fill in.
 
-**Inventory** shows what you have, what is usable today and what is running low. Open an item to see its batches.
+## Stock
 
-- **Freshness check** lists flowers by what expires first. Press Check after looking at a batch to move its date, or Discard to throw some away with a reason. Expired flowers cannot be sold and stay listed until you discard them.
-- **Stock count** (inside an item): type what you actually counted. The difference is recorded as a gain or loss.
-- **Undo** puts back a discard made by mistake.
+Each flower is a bucket: how full it is shows how much is left, and tired flowers droop.
 
-## Bouquets and recipes
+Tap a bucket to say how long a batch is **still good** for, or to **throw some out** with a reason. Expired flowers cannot be sold until you check them. **Count, price and history** is where you correct the number after counting by hand, and change the drawing, colour and counter price.
 
-**Products and bouquets.** Each bouquet has sizes, each size a price and a recipe. The screen shows the material cost and margin as you type. Changing a recipe or price affects new sales only. Removing a size hides it; old sales keep it.
+## Market trips
 
-## Customers and suppliers
+Tap what you brought back. The last quantity and price are already filled in. Add the market, who went, the fuel, and who paid. One trip records the purchase, fills the buckets and keeps the fuel as an expense, so you can see what each visit really cost. For something a supplier delivered, use Purchases, Other purchase.
 
-Each page shows the history, the total and what is owed. A phone number can belong to one customer only.
+A trip or purchase cannot be cancelled once its stock has been used.
+
+## Who keeps the shop
+
+**I am here** on Today starts your hours; **Hand to** passes the counter over. **Shop days** shows a calendar: a filled name kept the shop, a dashed name is planned. **Plan turns** fills the month. Tap a day to change it, mark it closed, or add hours someone forgot. Closing the shop for a day does not stop you recording something on it.
+
+## Insights
+
+Where every ₹100 goes, the flowers you sell and waste, which designs earn, busy hours, what bargaining costs, how each person sells, and what the market trips cost. Pick the dates at the top.
+
+## Designs
+
+Each design has one or more sizes, each with a price and what goes in it. Changing one affects new sales only.
 
 ## Expenses
 
 **Add expense** for running costs. Choose the category, amount, and who paid, and attach a photo of the bill if you like. If you still owe it, choose Not paid yet under Paid from, and pay it later from Unpaid bills.
 
-**Regular bills** are reminders. They appear on Home when due and count only when you press Record.
+**Regular bills** are reminders. They appear on Today when due and count only when you press Record.
 
 To change the amount, date or payer, cancel the expense and add it again.
 
@@ -75,7 +80,7 @@ If entries change after profit was allocated, the page tells you. Undo the alloc
 
 ## Daily closing
 
-After the last sale, open **Daily closing**. Count the cash, by total or by notes. If it differs from what should be there, say why. Closing locks the day: nothing dated that day can be added or changed. **Reopen this day** unlocks it, with a reason, and you count again.
+After the last sale, open **Daily closing**. Tap the notes as you count them, or type the total. Finish the quick sales first. If it differs from what should be there, say why. Closing locks the day: nothing dated that day can be added or changed. **Reopen this day** unlocks it, with a reason, and you count again.
 
 Only cash is counted. Compare UPI and bank with your statement now and then, under Settings, Accounts and transfers.
 
@@ -85,12 +90,16 @@ Choose the dates at the top. Every report has a CSV download that opens in Excel
 
 ## Settings
 
-Shop details, accounts, moving money between accounts (such as paying cash into the bank), categories, and **History**: who changed what, when and why. "Do the books agree?" should always say yes. If it does not, stop and tell whoever looks after the app.
+**Who can sign in:** partners and the admin reach everything. A worker can sell, collect today's money, check flowers and see how much is left, never costs, profit or partner money. Add a worker with a name and email, create their login (see [SETUP.md](SETUP.md)), and switch them off here when they leave.
+
+Also here: shop details, accounts and which ones show as payment buttons, moving money between accounts (such as paying cash into the bank), categories, and **History**: who changed what, when and why. "Do the books agree?" should always say yes. If it does not, stop and tell whoever looks after the app.
 
 ## When something goes wrong
 
 | You see | Do this |
 | --- | --- |
+| No signal, sales are safe on this phone | Keep selling. They send themselves |
+| A sale was not saved, tap to fix | Open it. It says why, for example not enough stock. Reopen it, change it and take the payment again |
 | No connection | Check the internet and press the button again. Pressing twice never saves twice. |
 | This day is closed | Use today's date, or reopen the day |
 | Not enough stock | Record the purchase first, or count the item |

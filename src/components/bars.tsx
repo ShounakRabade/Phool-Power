@@ -23,7 +23,7 @@ export function DailyBars({ data }: { data: { date: string; revenue: number }[] 
   const total = data.reduce((s, d) => s + d.revenue, 0);
   const active = at === null ? null : data[at];
   return (
-    <div ref={box} className="relative">
+    <div ref={box} className="relative min-w-0">
       <svg className="block overflow-visible" width={width} height={height} role="img" aria-label={`Revenue per day from ${shortDate(data[0]?.date)} to ${shortDate(data.at(-1)?.date)}, ${money(total)} in total`} onPointerLeave={() => setAt(null)}>
         {y.ticks(3).map((t) => (
           <g key={t}>
@@ -37,14 +37,14 @@ export function DailyBars({ data }: { data: { date: string; revenue: number }[] 
           return (
             <g key={d.date} onPointerEnter={() => setAt(i)} onPointerDown={() => setAt(i)}>
               <rect x={x(i)! - (x.step() - x.bandwidth()) / 2} y={0} width={x.step()} height={height - bottom} fill="transparent" />
-              {h > 0 && <path d={`M${cx - bar / 2} ${y(0)}V${y(0) - h + Math.min(4, h)}q0 ${-Math.min(4, h)} ${Math.min(4, bar / 2)} ${-Math.min(4, h)}h${bar - 2 * Math.min(4, bar / 2)}q${Math.min(4, bar / 2)} 0 ${Math.min(4, bar / 2)} ${Math.min(4, h)}V${y(0)}Z`} transform={d.revenue < 0 ? `rotate(180 ${cx} ${y(0)})` : undefined} fill={i === at ? "var(--color-forest)" : "var(--color-green)"} />}
+              {h > 0 && <path d={`M${cx - bar / 2} ${y(0)}V${y(0) - h + Math.min(4, h)}q0 ${-Math.min(4, h)} ${Math.min(4, bar / 2)} ${-Math.min(4, h)}h${bar - 2 * Math.min(4, bar / 2)}q${Math.min(4, bar / 2)} 0 ${Math.min(4, bar / 2)} ${Math.min(4, h)}V${y(0)}Z`} transform={d.revenue < 0 ? `rotate(180 ${cx} ${y(0)})` : undefined} fill={i === at ? "var(--color-rani-deep)" : "var(--color-rani)"} />}
               {i % every === 0 && <text x={Math.min(cx, width - 18)} y={height - 6} textAnchor="middle" fontSize="12" fill="var(--color-soft)">{shortDate(d.date)}</text>}
             </g>
           );
         })}
       </svg>
       {active && (
-        <div className="pointer-events-none absolute top-0 whitespace-nowrap rounded-md bg-forest px-3 py-1.5 text-sm text-ivory" style={{ left: Math.min(Math.max(x(at!)! + x.bandwidth() / 2, 60), width - 60), transform: "translateX(-50%)" }}>
+        <div className="pointer-events-none absolute top-0 whitespace-nowrap rounded-md bg-ink px-3 py-1.5 text-sm text-white" style={{ left: Math.min(Math.max(x(at!)! + x.bandwidth() / 2, 60), width - 60), transform: "translateX(-50%)" }}>
           <span className="font-bold">{money(active.revenue)}</span> on {shortDate(active.date)}
         </div>
       )}

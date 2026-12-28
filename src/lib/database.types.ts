@@ -3,31 +3,43 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type Database = {
   
-  "public": {
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
           Tables: {
             "audit_logs": {
                   Row: {
-                    "action": string,"at": string,"id": number,"new_data": Json | null,"old_data": Json | null,"partner_id": string | null,"reason": string | null,"row_id": string | null,"table_name": string
+                    "action": string,"at": string,"id": number,"member_id": string | null,"new_data": Json | null,"old_data": Json | null,"reason": string | null,"row_id": string | null,"table_name": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "action": string,"at"?: string,"id"?: never,"new_data"?: Json | null,"old_data"?: Json | null,"partner_id"?: string | null,"reason"?: string | null,"row_id"?: string | null,"table_name": string
+                    "action": string,"at"?: string,"id"?: never,"member_id"?: string | null,"new_data"?: Json | null,"old_data"?: Json | null,"reason"?: string | null,"row_id"?: string | null,"table_name": string
                   }
                   Update: {
-                    "action"?: string,"at"?: string,"id"?: never,"new_data"?: Json | null,"old_data"?: Json | null,"partner_id"?: string | null,"reason"?: string | null,"row_id"?: string | null,"table_name"?: string
+                    "action"?: string,"at"?: string,"id"?: never,"member_id"?: string | null,"new_data"?: Json | null,"old_data"?: Json | null,"reason"?: string | null,"row_id"?: string | null,"table_name"?: string
                   }
                   Relationships: [
                     {
       foreignKeyName: "audit_logs_partner_id_fkey"
-      columns: ["partner_id"]
+      columns: ["member_id"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "audit_logs_partner_id_fkey"
-      columns: ["partner_id"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     }
                   ]
@@ -99,13 +111,7 @@ isOneToOne: false
       foreignKeyName: "bouquet_recipes_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "bouquet_recipes_created_by_fkey"
-      columns: ["created_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "bouquet_recipes_size_id_fkey"
@@ -143,28 +149,28 @@ isOneToOne: false
                   ]
                 },"business_settings": {
                   Row: {
-                    "address": string | null,"business_name": string,"commencement_date": string,"created_at": string,"currency": string,"gstin": string | null,"id": boolean,"phone": string | null,"skipped_setup_steps": (string)[],"timezone": string,"updated_at": string
+                    "address": string | null,"business_name": string,"commencement_date": string,"created_at": string,"currency": string,"gstin": string | null,"id": boolean,"min_margin_pct": number,"phone": string | null,"skipped_setup_steps": (string)[],"timezone": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"business_name"?: string,"commencement_date": string,"created_at"?: string,"currency"?: string,"gstin"?: string | null,"id"?: boolean,"phone"?: string | null,"skipped_setup_steps"?: (string)[],"timezone"?: string,"updated_at"?: string
+                    "address"?: string | null,"business_name"?: string,"commencement_date": string,"created_at"?: string,"currency"?: string,"gstin"?: string | null,"id"?: boolean,"min_margin_pct"?: number,"phone"?: string | null,"skipped_setup_steps"?: (string)[],"timezone"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "address"?: string | null,"business_name"?: string,"commencement_date"?: string,"created_at"?: string,"currency"?: string,"gstin"?: string | null,"id"?: boolean,"phone"?: string | null,"skipped_setup_steps"?: (string)[],"timezone"?: string,"updated_at"?: string
+                    "address"?: string | null,"business_name"?: string,"commencement_date"?: string,"created_at"?: string,"currency"?: string,"gstin"?: string | null,"id"?: boolean,"min_margin_pct"?: number,"phone"?: string | null,"skipped_setup_steps"?: (string)[],"timezone"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
                   ]
                 },"cash_accounts": {
                   Row: {
-                    "balance": number,"created_at": string,"id": string,"is_active": boolean,"kind": string,"name": string,"sort": number,"updated_at": string
+                    "at_counter": boolean,"balance": number,"created_at": string,"id": string,"is_active": boolean,"kind": string,"name": string,"sort": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "balance"?: number,"created_at"?: string,"id"?: string,"is_active"?: boolean,"kind": string,"name": string,"sort"?: number,"updated_at"?: string
+                    "at_counter"?: boolean,"balance"?: number,"created_at"?: string,"id"?: string,"is_active"?: boolean,"kind": string,"name": string,"sort"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "balance"?: number,"created_at"?: string,"id"?: string,"is_active"?: boolean,"kind"?: string,"name"?: string,"sort"?: number,"updated_at"?: string
+                    "at_counter"?: boolean,"balance"?: number,"created_at"?: string,"id"?: string,"is_active"?: boolean,"kind"?: string,"name"?: string,"sort"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -185,13 +191,7 @@ isOneToOne: false
       foreignKeyName: "cash_transfers_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "cash_transfers_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "cash_transfers_from_account_id_fkey"
@@ -237,25 +237,13 @@ isOneToOne: false
       foreignKeyName: "daily_closings_closed_by_fkey"
       columns: ["closed_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "daily_closings_closed_by_fkey"
-      columns: ["closed_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "daily_closings_reopened_by_fkey"
       columns: ["reopened_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "daily_closings_reopened_by_fkey"
-      columns: ["reopened_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     }
                   ]
@@ -287,13 +275,7 @@ isOneToOne: false
       foreignKeyName: "employee_advances_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "employee_advances_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "employee_advances_partner_id_fkey"
@@ -331,13 +313,7 @@ isOneToOne: false
       foreignKeyName: "employee_attendance_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "employee_attendance_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     }
                   ]
@@ -371,14 +347,14 @@ isOneToOne: false
                   ]
                 },"expenses": {
                   Row: {
-                    "amount": number,"cancel_reason": string | null,"cancelled_on": string | null,"cash_account_id": string | null,"category_id": string,"description": string,"entered_at": string,"entered_by": string,"expense_date": string,"expense_no": string,"id": string,"paid_on": string | null,"partner_id": string | null,"payment_status": string,"receipt_path": string | null,"recurring_id": string | null,"recurring_month": string | null,"status": string,"updated_at": string
+                    "amount": number,"cancel_reason": string | null,"cancelled_on": string | null,"cash_account_id": string | null,"category_id": string,"description": string,"entered_at": string,"entered_by": string,"expense_date": string,"expense_no": string,"id": string,"paid_on": string | null,"partner_id": string | null,"payment_status": string,"receipt_path": string | null,"recurring_id": string | null,"recurring_month": string | null,"status": string,"trip_id": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"cancel_reason"?: string | null,"cancelled_on"?: string | null,"cash_account_id"?: string | null,"category_id": string,"description": string,"entered_at"?: string,"entered_by": string,"expense_date": string,"expense_no"?: string,"id"?: string,"paid_on"?: string | null,"partner_id"?: string | null,"payment_status": string,"receipt_path"?: string | null,"recurring_id"?: string | null,"recurring_month"?: string | null,"status"?: string,"updated_at"?: string
+                    "amount": number,"cancel_reason"?: string | null,"cancelled_on"?: string | null,"cash_account_id"?: string | null,"category_id": string,"description": string,"entered_at"?: string,"entered_by": string,"expense_date": string,"expense_no"?: string,"id"?: string,"paid_on"?: string | null,"partner_id"?: string | null,"payment_status": string,"receipt_path"?: string | null,"recurring_id"?: string | null,"recurring_month"?: string | null,"status"?: string,"trip_id"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "amount"?: number,"cancel_reason"?: string | null,"cancelled_on"?: string | null,"cash_account_id"?: string | null,"category_id"?: string,"description"?: string,"entered_at"?: string,"entered_by"?: string,"expense_date"?: string,"expense_no"?: string,"id"?: string,"paid_on"?: string | null,"partner_id"?: string | null,"payment_status"?: string,"receipt_path"?: string | null,"recurring_id"?: string | null,"recurring_month"?: string | null,"status"?: string,"updated_at"?: string
+                    "amount"?: number,"cancel_reason"?: string | null,"cancelled_on"?: string | null,"cash_account_id"?: string | null,"category_id"?: string,"description"?: string,"entered_at"?: string,"entered_by"?: string,"expense_date"?: string,"expense_no"?: string,"id"?: string,"paid_on"?: string | null,"partner_id"?: string | null,"payment_status"?: string,"receipt_path"?: string | null,"recurring_id"?: string | null,"recurring_month"?: string | null,"status"?: string,"trip_id"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -397,13 +373,7 @@ isOneToOne: false
       foreignKeyName: "expenses_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "expenses_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "expenses_partner_id_fkey"
@@ -428,6 +398,18 @@ isOneToOne: false
       columns: ["recurring_id"]
 isOneToOne: false
       referencedRelation: "recurring_expenses"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_trip_id_fkey"
+      columns: ["trip_id"]
+isOneToOne: false
+      referencedRelation: "market_trips"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_trip_id_fkey"
+      columns: ["trip_id"]
+isOneToOne: false
+      referencedRelation: "trip_overview"
       referencedColumns: ["id"]
     }
                   ]
@@ -459,13 +441,7 @@ isOneToOne: false
       foreignKeyName: "freshness_checks_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "freshness_checks_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     }
                   ]
@@ -555,14 +531,14 @@ isOneToOne: false
                   ]
                 },"inventory_items": {
                   Row: {
-                    "avg_cost": number | null,"category_id": string,"created_at": string,"id": string,"is_active": boolean,"low_stock_threshold": number,"name": string,"on_hand": number,"preferred_supplier_id": string | null,"shelf_life_days": number | null,"stock_unit": string,"stock_value": number,"storage_notes": string | null,"updated_at": string
+                    "avg_cost": number | null,"category_id": string,"created_at": string,"id": string,"is_active": boolean,"look": string | null,"low_stock_threshold": number,"name": string,"on_hand": number,"preferred_supplier_id": string | null,"sell_price": number | null,"shelf_life_days": number | null,"stock_unit": string,"stock_value": number,"storage_notes": string | null,"tint": string | null,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avg_cost"?: number | null,"category_id": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"low_stock_threshold"?: number,"name": string,"on_hand"?: number,"preferred_supplier_id"?: string | null,"shelf_life_days"?: number | null,"stock_unit": string,"stock_value"?: number,"storage_notes"?: string | null,"updated_at"?: string
+                    "avg_cost"?: number | null,"category_id": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"look"?: string | null,"low_stock_threshold"?: number,"name": string,"on_hand"?: number,"preferred_supplier_id"?: string | null,"sell_price"?: number | null,"shelf_life_days"?: number | null,"stock_unit": string,"stock_value"?: number,"storage_notes"?: string | null,"tint"?: string | null,"updated_at"?: string
                   }
                   Update: {
-                    "avg_cost"?: number | null,"category_id"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"low_stock_threshold"?: number,"name"?: string,"on_hand"?: number,"preferred_supplier_id"?: string | null,"shelf_life_days"?: number | null,"stock_unit"?: string,"stock_value"?: number,"storage_notes"?: string | null,"updated_at"?: string
+                    "avg_cost"?: number | null,"category_id"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"look"?: string | null,"low_stock_threshold"?: number,"name"?: string,"on_hand"?: number,"preferred_supplier_id"?: string | null,"sell_price"?: number | null,"shelf_life_days"?: number | null,"stock_unit"?: string,"stock_value"?: number,"storage_notes"?: string | null,"tint"?: string | null,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -613,13 +589,7 @@ isOneToOne: false
       foreignKeyName: "inventory_movements_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "inventory_movements_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "inventory_movements_item_id_fkey"
@@ -657,13 +627,7 @@ isOneToOne: false
       foreignKeyName: "journal_entries_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "journal_entries_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     }
                   ]
@@ -737,6 +701,58 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"market_trips": {
+                  Row: {
+                    "cancel_reason": string | null,"distance_km": number | null,"entered_at": string,"entered_by": string,"id": string,"member_id": string,"notes": string | null,"place": string,"status": string,"trip_date": string,"trip_no": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cancel_reason"?: string | null,"distance_km"?: number | null,"entered_at"?: string,"entered_by": string,"id"?: string,"member_id": string,"notes"?: string | null,"place": string,"status"?: string,"trip_date": string,"trip_no"?: string
+                  }
+                  Update: {
+                    "cancel_reason"?: string | null,"distance_km"?: number | null,"entered_at"?: string,"entered_by"?: string,"id"?: string,"member_id"?: string,"notes"?: string | null,"place"?: string,"status"?: string,"trip_date"?: string,"trip_no"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "market_trips_entered_by_fkey"
+      columns: ["entered_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "market_trips_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"members": {
+                  Row: {
+                    "created_at": string,"full_name": string,"id": string,"is_active": boolean,"partner_id": string | null,"role": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"full_name": string,"id"?: string,"is_active"?: boolean,"partner_id"?: string | null,"role": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"full_name"?: string,"id"?: string,"is_active"?: boolean,"partner_id"?: string | null,"role"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "members_partner_id_fkey"
+      columns: ["partner_id"]
+isOneToOne: true
+      referencedRelation: "partner_overview"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "members_partner_id_fkey"
+      columns: ["partner_id"]
+isOneToOne: true
+      referencedRelation: "partners"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"partner_transactions": {
                   Row: {
                     "allocation_id": string | null,"amount": number,"cash_account_id": string | null,"entered_at": string,"entered_by": string,"id": string,"kind": string,"notes": string | null,"partner_id": string,"reversal_reason": string | null,"reversed_on": string | null,"status": string,"txn_date": string
@@ -765,13 +781,7 @@ isOneToOne: false
       foreignKeyName: "partner_transactions_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "partner_transactions_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "partner_transactions_partner_id_fkey"
@@ -837,13 +847,7 @@ isOneToOne: false
       foreignKeyName: "payroll_records_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "payroll_records_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "payroll_records_period_id_fkey"
@@ -855,27 +859,21 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"id": string,"partner_id": string,"updated_at": string
+                    "created_at": string,"id": string,"member_id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id": string,"partner_id": string,"updated_at"?: string
+                    "created_at"?: string,"id": string,"member_id": string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"id"?: string,"partner_id"?: string,"updated_at"?: string
+                    "created_at"?: string,"id"?: string,"member_id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
-      foreignKeyName: "profiles_partner_id_fkey"
-      columns: ["partner_id"]
+      foreignKeyName: "profiles_member_id_fkey"
+      columns: ["member_id"]
 isOneToOne: true
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "profiles_partner_id_fkey"
-      columns: ["partner_id"]
-isOneToOne: true
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     }
                   ]
@@ -895,13 +893,7 @@ isOneToOne: true
       foreignKeyName: "profit_allocations_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "profit_allocations_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     }
                   ]
@@ -959,13 +951,7 @@ isOneToOne: false
       foreignKeyName: "purchase_payments_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "purchase_payments_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "purchase_payments_partner_id_fkey"
@@ -989,27 +975,21 @@ isOneToOne: false
                   ]
                 },"purchases": {
                   Row: {
-                    "amount_paid": number,"bill_no": string | null,"cancel_reason": string | null,"cancelled_on": string | null,"entered_at": string,"entered_by": string,"id": string,"notes": string | null,"payment_status": string | null,"purchase_date": string,"purchase_no": string,"replaces_id": string | null,"status": string,"supplier_id": string | null,"total": number
+                    "amount_paid": number,"bill_no": string | null,"cancel_reason": string | null,"cancelled_on": string | null,"entered_at": string,"entered_by": string,"id": string,"notes": string | null,"payment_status": string | null,"purchase_date": string,"purchase_no": string,"replaces_id": string | null,"status": string,"supplier_id": string | null,"total": number,"trip_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_paid"?: number,"bill_no"?: string | null,"cancel_reason"?: string | null,"cancelled_on"?: string | null,"entered_at"?: string,"entered_by": string,"id"?: string,"notes"?: string | null,"payment_status"?: never,"purchase_date": string,"purchase_no"?: string,"replaces_id"?: string | null,"status"?: string,"supplier_id"?: string | null,"total": number
+                    "amount_paid"?: number,"bill_no"?: string | null,"cancel_reason"?: string | null,"cancelled_on"?: string | null,"entered_at"?: string,"entered_by": string,"id"?: string,"notes"?: string | null,"payment_status"?: never,"purchase_date": string,"purchase_no"?: string,"replaces_id"?: string | null,"status"?: string,"supplier_id"?: string | null,"total": number,"trip_id"?: string | null
                   }
                   Update: {
-                    "amount_paid"?: number,"bill_no"?: string | null,"cancel_reason"?: string | null,"cancelled_on"?: string | null,"entered_at"?: string,"entered_by"?: string,"id"?: string,"notes"?: string | null,"payment_status"?: never,"purchase_date"?: string,"purchase_no"?: string,"replaces_id"?: string | null,"status"?: string,"supplier_id"?: string | null,"total"?: number
+                    "amount_paid"?: number,"bill_no"?: string | null,"cancel_reason"?: string | null,"cancelled_on"?: string | null,"entered_at"?: string,"entered_by"?: string,"id"?: string,"notes"?: string | null,"payment_status"?: never,"purchase_date"?: string,"purchase_no"?: string,"replaces_id"?: string | null,"status"?: string,"supplier_id"?: string | null,"total"?: number,"trip_id"?: string | null
                   }
                   Relationships: [
                     {
       foreignKeyName: "purchases_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "purchases_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "purchases_replaces_id_fkey"
@@ -1028,6 +1008,18 @@ isOneToOne: false
       columns: ["supplier_id"]
 isOneToOne: false
       referencedRelation: "suppliers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "purchases_trip_id_fkey"
+      columns: ["trip_id"]
+isOneToOne: false
+      referencedRelation: "market_trips"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "purchases_trip_id_fkey"
+      columns: ["trip_id"]
+isOneToOne: false
+      referencedRelation: "trip_overview"
       referencedColumns: ["id"]
     }
                   ]
@@ -1079,13 +1071,7 @@ isOneToOne: false
       foreignKeyName: "salary_payments_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "salary_payments_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "salary_payments_partner_id_fkey"
@@ -1123,13 +1109,7 @@ isOneToOne: false
       foreignKeyName: "salary_structures_created_by_fkey"
       columns: ["created_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "salary_structures_created_by_fkey"
-      columns: ["created_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "salary_structures_employee_id_fkey"
@@ -1237,13 +1217,7 @@ isOneToOne: false
       foreignKeyName: "sale_payments_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "sale_payments_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "sale_payments_sale_id_fkey"
@@ -1255,14 +1229,14 @@ isOneToOne: false
                   ]
                 },"sales": {
                   Row: {
-                    "amount_paid": number,"cancel_reason": string | null,"cancelled_on": string | null,"cost": number,"customer_id": string | null,"discount": number,"entered_at": string,"entered_by": string,"id": string,"notes": string | null,"payment_status": string | null,"replaces_id": string | null,"sale_date": string,"sale_no": string,"status": string,"stock_returned": boolean | null,"subtotal": number,"total": number,"updated_at": string
+                    "amount_paid": number,"cancel_reason": string | null,"cancelled_on": string | null,"cost": number,"customer_id": string | null,"discount": number,"entered_at": string,"entered_by": string,"id": string,"needs_flowers": boolean,"notes": string | null,"owed_by": string | null,"payment_status": string | null,"replaces_id": string | null,"sale_date": string,"sale_no": string,"served_by": string | null,"sold_at": string | null,"status": string,"stock_returned": boolean | null,"subtotal": number,"total": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount_paid"?: number,"cancel_reason"?: string | null,"cancelled_on"?: string | null,"cost"?: number,"customer_id"?: string | null,"discount"?: number,"entered_at"?: string,"entered_by": string,"id"?: string,"notes"?: string | null,"payment_status"?: never,"replaces_id"?: string | null,"sale_date": string,"sale_no"?: string,"status"?: string,"stock_returned"?: boolean | null,"subtotal": number,"total": number,"updated_at"?: string
+                    "amount_paid"?: number,"cancel_reason"?: string | null,"cancelled_on"?: string | null,"cost"?: number,"customer_id"?: string | null,"discount"?: number,"entered_at"?: string,"entered_by": string,"id"?: string,"needs_flowers"?: boolean,"notes"?: string | null,"owed_by"?: string | null,"payment_status"?: never,"replaces_id"?: string | null,"sale_date": string,"sale_no"?: string,"served_by"?: string | null,"sold_at"?: string | null,"status"?: string,"stock_returned"?: boolean | null,"subtotal": number,"total": number,"updated_at"?: string
                   }
                   Update: {
-                    "amount_paid"?: number,"cancel_reason"?: string | null,"cancelled_on"?: string | null,"cost"?: number,"customer_id"?: string | null,"discount"?: number,"entered_at"?: string,"entered_by"?: string,"id"?: string,"notes"?: string | null,"payment_status"?: never,"replaces_id"?: string | null,"sale_date"?: string,"sale_no"?: string,"status"?: string,"stock_returned"?: boolean | null,"subtotal"?: number,"total"?: number,"updated_at"?: string
+                    "amount_paid"?: number,"cancel_reason"?: string | null,"cancelled_on"?: string | null,"cost"?: number,"customer_id"?: string | null,"discount"?: number,"entered_at"?: string,"entered_by"?: string,"id"?: string,"needs_flowers"?: boolean,"notes"?: string | null,"owed_by"?: string | null,"payment_status"?: never,"replaces_id"?: string | null,"sale_date"?: string,"sale_no"?: string,"served_by"?: string | null,"sold_at"?: string | null,"status"?: string,"stock_returned"?: boolean | null,"subtotal"?: number,"total"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1281,19 +1255,71 @@ isOneToOne: false
       foreignKeyName: "sales_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "sales_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "sales_replaces_id_fkey"
       columns: ["replaces_id"]
 isOneToOne: false
       referencedRelation: "sales"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "sales_served_by_fkey"
+      columns: ["served_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"shifts": {
+                  Row: {
+                    "ended_at": string | null,"entered_by": string,"id": string,"member_id": string,"started_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "ended_at"?: string | null,"entered_by": string,"id"?: string,"member_id": string,"started_at"?: string
+                  }
+                  Update: {
+                    "ended_at"?: string | null,"entered_by"?: string,"id"?: string,"member_id"?: string,"started_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shifts_entered_by_fkey"
+      columns: ["entered_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shifts_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"shop_days": {
+                  Row: {
+                    "day": string,"is_closed": boolean,"keeper_id": string | null,"reason": string | null,"updated_at": string,"updated_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day": string,"is_closed"?: boolean,"keeper_id"?: string | null,"reason"?: string | null,"updated_at"?: string,"updated_by": string
+                  }
+                  Update: {
+                    "day"?: string,"is_closed"?: boolean,"keeper_id"?: string | null,"reason"?: string | null,"updated_at"?: string,"updated_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "shop_days_keeper_id_fkey"
+      columns: ["keeper_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "shop_days_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "members"
       referencedColumns: ["id"]
     }
                   ]
@@ -1313,13 +1339,7 @@ isOneToOne: false
       foreignKeyName: "stock_counts_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "stock_counts_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "stock_counts_item_id_fkey"
@@ -1383,13 +1403,7 @@ isOneToOne: false
       foreignKeyName: "wastage_records_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "wastage_records_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "wastage_records_item_id_fkey"
@@ -1456,13 +1470,7 @@ isOneToOne: false
       foreignKeyName: "journal_entries_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "journal_entries_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "journal_lines_cash_account_id_fkey"
@@ -1482,7 +1490,7 @@ isOneToOne: false
                   ]
                 },"item_overview": {
                   Row: {
-                    "avg_cost": number | null,"category_id": string,"category_kind": string,"category_name": string,"category_sort": number,"created_at": string,"expired_quantity": number,"id": string,"is_active": boolean,"is_low": boolean | null,"last_purchase_date": string | null,"low_stock_threshold": number,"name": string,"next_expiry": string | null,"on_hand": number,"preferred_supplier_id": string | null,"shelf_life_days": number | null,"stock_unit": string,"stock_value": number,"storage_notes": string | null,"supplier_name": string | null,"updated_at": string,"usable": number
+                    "avg_cost": number | null,"category_id": string,"category_kind": string,"category_name": string,"category_sort": number,"created_at": string,"expired_quantity": number,"id": string,"is_active": boolean,"is_low": boolean | null,"last_purchase_date": string | null,"look": string | null,"low_stock_threshold": number,"name": string,"next_expiry": string | null,"on_hand": number,"preferred_supplier_id": string | null,"sell_price": number | null,"shelf_life_days": number | null,"stock_unit": string,"stock_value": number,"storage_notes": string | null,"supplier_name": string | null,"tint": string | null,"updated_at": string,"usable": number
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1528,13 +1536,7 @@ isOneToOne: false
       foreignKeyName: "partner_transactions_entered_by_fkey"
       columns: ["entered_by"]
 isOneToOne: false
-      referencedRelation: "partner_overview"
-      referencedColumns: ["id"]
-    },{
-      foreignKeyName: "partner_transactions_entered_by_fkey"
-      columns: ["entered_by"]
-isOneToOne: false
-      referencedRelation: "partners"
+      referencedRelation: "members"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "partner_transactions_partner_id_fkey"
@@ -1602,10 +1604,33 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"trip_overview": {
+                  Row: {
+                    "cancel_reason": string | null,"distance_km": number | null,"entered_at": string,"entered_by": string,"goods": number,"id": string,"member_id": string,"notes": string | null,"place": string,"status": string,"travel": number,"trip_date": string,"trip_no": string,"went": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "market_trips_entered_by_fkey"
+      columns: ["entered_by"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "market_trips_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Functions: {
-            "allocate_profit":
+            "add_sale_flowers":
+{ Args: { "p": Json }; Returns: string
+                           },
+"allocate_profit":
 { Args: { "p": Json }; Returns: string
                            },
 "cancel_expense":
@@ -1615,6 +1640,9 @@ isOneToOne: false
 { Args: { "p": Json }; Returns: string
                            },
 "cancel_sale":
+{ Args: { "p": Json }; Returns: string
+                           },
+"cancel_trip":
 { Args: { "p": Json }; Returns: string
                            },
 "change_commencement_date":
@@ -1628,6 +1656,9 @@ isOneToOne: false
                            },
 "confirm_payroll":
 { Args: { "p": Json }; Returns: string
+                           },
+"counter":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "create_expense":
 { Args: { "p": Json }; Returns: string
@@ -1644,8 +1675,14 @@ isOneToOne: false
 "day_summary":
 { Args: { "p_date": string }; Returns: Json
                            },
+"fix_shift":
+{ Args: { "p": Json }; Returns: string
+                           },
 "give_advance":
 { Args: { "p": Json }; Returns: string
+                           },
+"insights":
+{ Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
 "integrity_check":
 { Args: Record<PropertyKey, never>; Returns: {
@@ -1654,6 +1691,12 @@ isOneToOne: false
                            },
 "mark_attendance":
 { Args: { "p": Json }; Returns: number
+                           },
+"member_list":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"open_sales":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "pay_expense":
 { Args: { "p": Json }; Returns: string
@@ -1674,6 +1717,9 @@ isOneToOne: false
 { Args: { "p": Json }; Returns: string
                            },
 "record_stock_count":
+{ Args: { "p": Json }; Returns: string
+                           },
+"record_trip":
 { Args: { "p": Json }; Returns: string
                            },
 "record_wastage":
@@ -1709,8 +1755,20 @@ isOneToOne: false
 "save_employee":
 { Args: { "p": Json }; Returns: string
                            },
+"save_member":
+{ Args: { "p": Json }; Returns: string
+                           },
+"set_counter":
+{ Args: { "p": Json }; Returns: string
+                           },
+"set_shop_days":
+{ Args: { "p": Json }; Returns: string
+                           },
 "setup_status":
 { Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"shelf":
+{ Args: { "p_date": string }; Returns: Json
                            },
 "transfer_cash":
 { Args: { "p": Json }; Returns: string
@@ -1720,6 +1778,9 @@ isOneToOne: false
                            },
 "update_sale_details":
 { Args: { "p": Json }; Returns: string
+                           },
+"whoami":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            }
           }
           Enums: {
@@ -1837,7 +1898,11 @@ export type CompositeTypes<
   : never
 
 export const Constants = {
-  "public": {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
           Enums: {
             
           }
