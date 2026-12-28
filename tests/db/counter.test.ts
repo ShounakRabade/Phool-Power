@@ -188,7 +188,7 @@ describe("bargaining, designs and paying later", () => {
     expect((await open()).owed).toEqual([]);
   });
   it("offers cash and both UPI names at the counter", async () => {
-    expect((await counter()).accounts.filter((a) => a.at_counter).map((a) => a.name)).toEqual(["Cash", "UPI Atharva", "UPI Sarwate"]);
+    expect((await counter()).accounts.filter((a) => a.at_counter).map((a) => a.name)).toEqual(["Cash", "UPI Atharva", "UPI Trinetra"]);
   });
 });
 

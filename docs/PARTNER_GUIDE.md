@@ -44,6 +44,6 @@ Rent of ₹15,000 is a monthly reminder. It becomes an expense only when you rec
 
 - **Money you put in is not a sale.** Use Partners, Add contribution.
 - **Paid from your own pocket?** Choose "your own money" under who paid. The shop then owes you, and Reimburse pays you back.
-- **UPI Atharva and UPI Sarwate are the shop's money**, wherever the QR code points. They show which account it landed in. Rename them under Settings, Accounts.
+- **UPI Atharva and UPI Trinetra are the shop's money**, wherever the QR code points. They show which account it landed in. Rename them under Settings, Accounts.
 
 Made a mistake? Undo within four seconds, or correct or cancel it later. Nothing is lost, and nobody can quietly delete anything, including you.

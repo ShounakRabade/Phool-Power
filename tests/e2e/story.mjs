@@ -94,7 +94,7 @@ await step("a new bouquet, built, bargained down and kept as a design", async ()
   await page.getByRole("button", { name: /Price ₹385/ }).click(); const s = dialog(); // 3 × 70, 6 × 25, 25
   for (const k of "340") await s.getByRole("button", { name: k, exact: true }).click(); await s.getByText(/₹45 off/).waitFor();
   await s.getByLabel("Keep this design").check(); await s.getByLabel("Name of the design").fill("Sunny six"); await click("Agree on ₹340", s);
-  await pay("UPI Sarwate"); await said("₹340 saved. UPI Sarwate"); await sent(); await page.waitForLoadState("networkidle");
+  await pay("UPI Trinetra"); await said("₹340 saved. UPI Trinetra"); await sent(); await page.waitForLoadState("networkidle");
   await tab("Designs"); await page.getByRole("button", { name: /Sunny six/ }).waitFor();
 });
 await step("a price below cost is pointed out", async () => {

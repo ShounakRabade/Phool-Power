@@ -9,7 +9,7 @@ The day's bouquets stand on a shelf with their prices. Tap one to see it, collec
 ## Sell
 
 1. **Tap a design**, or tap flowers and wraps and watch the bouquet grow. **Same as last** repeats the previous one.
-2. **Tap Cash, UPI Atharva or UPI Sarwate.** That is the whole sale. The bouquet leaves, the next customer is ready, and **Undo** stays for four seconds.
+2. **Tap Cash, UPI Atharva or UPI Trinetra.** That is the whole sale. The bouquet leaves, the next customer is ready, and **Undo** stays for four seconds.
 
 **Bargaining.** Tap the price tag. Slide, tap a round price or type what you agreed. It shows how much you gave away and warns you below what the flowers cost. Set a lowest margin under Settings, Bargaining.
 
