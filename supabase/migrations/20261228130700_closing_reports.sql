@@ -307,7 +307,7 @@ begin
       where r.status = 'active' and pp.month between date_trunc('month', p_from) and p_to) x;
   when 'emp_outstanding' then
     select jsonb_agg(to_jsonb(x) order by employee) into v from (
-      select e.full_name employee, -private.balance('2100', null, e.id) salary_owed, private.balance('1300', null, e.id) advance_to_recover from public.employees e) x
+      select e.id employee_id, e.full_name employee, -private.balance('2100', null, e.id) salary_owed, private.balance('1300', null, e.id) advance_to_recover from public.employees e) x
       where salary_owed <> 0 or advance_to_recover <> 0;
   when 'partner_ledger' then
     select jsonb_agg(to_jsonb(x) - 'n' order by date, n) into v from (
