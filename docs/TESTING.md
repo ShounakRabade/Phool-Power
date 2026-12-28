@@ -5,7 +5,7 @@ Results on 28 December 2026.
 | Check | Where | Result |
 | --- | --- | --- |
 | Type check, lint, production build | Local and Vercel | Clean |
-| 90 automated tests of money, stock, trips, turns, bargaining, payroll, access rules and random trading sequences | Local database | 90 passed |
+| 91 automated tests of money, stock, trips, turns, bargaining, payroll, access rules and random trading sequences | Local database | 91 passed |
 | A full trading day through the real screens: setup, market trip, a design, selling, undo, bargaining, three customers at once, selling with the signal cut, filling in flowers, split payment and balance, correcting, cancelling, freshness, waste, count, turns, payroll, rent, partners, closing | Local app, phone and computer sizes | 28 of 28 steps passed on each |
 | All 61 screens load, fit the width and log no errors; 25 CSV downloads | Same | Passed |
 | Worker: sells and sees only today, every office page and table refused, no costs in what the till receives. Admin: everything, shown only as "Admin", with no name or email, and never offered for a trip, a turn or the counter. Switching a worker off works at once | Local, screens and API | Passed |
@@ -26,7 +26,7 @@ Everything here uses the local database and wipes it. The scripts refuse a live 
 
 ```bash
 npx supabase start
-npx supabase db reset && npx vitest run     # 90 tests
+npx supabase db reset && npx vitest run     # 91 tests
 npm run build && npm start                  # in another window
 tests/e2e/reset.sh                          # clean database plus four test logins
 node tests/e2e/story.mjs                    # VIEW=desktop for computer size, SHOTS=folder for pictures
